@@ -1,0 +1,5 @@
+﻿@1.PresentationLayer_HostAddress = https://localhost:7258
+
+GET {{1.PresentationLayer_HostAddress}}/api/uniqueuser
+
+###

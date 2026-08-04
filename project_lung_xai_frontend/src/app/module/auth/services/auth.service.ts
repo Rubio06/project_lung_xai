@@ -1,0 +1,88 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { User } from '../interfaces/auth.interface';
+import { HttpClient } from '@angular/common/http';
+import { catchError, map, Observable, of, tap } from 'rxjs';
+import { environment } from '@environments/environment';
+import { authResponse, UserResponse } from '../interfaces/auth-response.interface';
+import { rxResource } from '@angular/core/rxjs-interop';
+
+
+type AuthStatus = 'checking' | 'authenticated' | 'not-authenticated';
+
+@Injectable({
+    providedIn: 'root',
+})
+export class AuthService {
+    private _authStatus = signal<AuthStatus>('checking');
+    private _user = signal<UserResponse | null>(null);
+    private _token = signal<string | null>(localStorage.getItem('token'));
+
+    private http = inject(HttpClient);
+    private env = environment.baseUrl;
+
+    checkStatusResource = rxResource({
+        defaultValue: false,
+        stream: () => this.checkStatus(),
+    });
+
+    authStatus = computed<AuthStatus>(() => {
+        if (this._authStatus() === 'checking') return 'checking';
+
+
+        if (this._user()) {
+            return 'authenticated';
+        }
+
+        return 'not-authenticated';
+    });
+
+    user = computed<UserResponse | null>(() => this._user());
+    token = computed<string | null>(() => this._token());
+
+    public login(user: User): Observable<boolean> {
+        return this.http.post<authResponse>(`${this.env}system/auth/login`, user).pipe(
+            map((resp) => this.handleAuthSuccess(resp)),
+            catchError((err) => this.handleAuthError(err))
+        );
+    }
+
+    public checkStatus(): Observable<boolean> {
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            this.logout();
+            return of(false);
+        }
+
+        return this.http.get<authResponse>(`${this.env}system/auth/check-status`, {
+            // headers: {
+            //     'Authorization': `Bearer ${token}`
+            // }
+        }).pipe(
+            map((resp) => this.handleAuthSuccess(resp)),
+            catchError((err) => this.handleAuthError(err))
+        );
+    }
+
+    public logout(): void {
+        this._token.set(null);
+        this._user.set(null);
+        this._authStatus.set('not-authenticated');
+
+        // localStorage.removeItem('token');
+    }
+
+    private handleAuthSuccess({ data }: authResponse) {
+        this._user.set(data.user);
+        this._authStatus.set('authenticated');
+        this._token.set(data.token);
+
+        localStorage.setItem('token', data.token);
+        return true;
+    }
+
+    private handleAuthError(error: any) {
+        this.logout();
+        return of(false);
+    }
+}

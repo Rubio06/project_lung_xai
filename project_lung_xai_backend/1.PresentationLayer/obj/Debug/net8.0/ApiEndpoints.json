@@ -1,0 +1,28 @@
+[
+  {
+    "ContainingType": "_1.PresentationLayer.Controllers.UniqueUserController",
+    "Method": "CheckStatus",
+    "RelativePath": "system/auth/check-status",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "_1.PresentationLayer.Controllers.UniqueUserController",
+    "Method": "Login",
+    "RelativePath": "system/auth/login",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "_1.PresentationLayer.DTOs.UniqueUserDto",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

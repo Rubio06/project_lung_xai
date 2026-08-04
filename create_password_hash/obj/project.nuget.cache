@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "KwDnIO91ORk=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\create_password_hash\\create_password_hash.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\enocr\\.nuget\\packages\\bcrypt.net-next\\4.2.0\\bcrypt.net-next.4.2.0.nupkg.sha512"
+  ],
+  "logs": []
+}
