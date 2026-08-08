@@ -8,7 +8,17 @@ import json
 
 import torch
 import torch.nn as nn
-from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.metrics import (
+    accuracy_score,
+    balanced_accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    precision_recall_fscore_support,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -105,25 +115,84 @@ def _plot_history(history):
     plt.close()
 
 
+def summarize_evaluation_metrics(y_true, y_pred, y_prob, class_names):
+    y_true = np.array(y_true)
+    y_pred = np.array(y_pred)
+    y_prob = np.array(y_prob)
+
+    precision, recall, f1, support = precision_recall_fscore_support(
+        y_true,
+        y_pred,
+        labels=np.arange(len(class_names)),
+        zero_division=0,
+    )
+
+    per_class = {}
+    for idx, name in enumerate(class_names):
+        per_class[name] = {
+            "precision": float(precision[idx]),
+            "recall": float(recall[idx]),
+            "f1": float(f1[idx]),
+            "support": int(support[idx]),
+        }
+
+    metrics = {
+        "accuracy": float(accuracy_score(y_true, y_pred)),
+        "balanced_accuracy": float(balanced_accuracy_score(y_true, y_pred)),
+        "macro_precision": float(precision_score(y_true, y_pred, average="macro", zero_division=0)),
+        "macro_recall": float(recall_score(y_true, y_pred, average="macro", zero_division=0)),
+        "macro_f1": float(f1_score(y_true, y_pred, average="macro", zero_division=0)),
+        "weighted_precision": float(precision_score(y_true, y_pred, average="weighted", zero_division=0)),
+        "weighted_recall": float(recall_score(y_true, y_pred, average="weighted", zero_division=0)),
+        "weighted_f1": float(f1_score(y_true, y_pred, average="weighted", zero_division=0)),
+        "per_class": per_class,
+        "roc_auc": None,
+    }
+
+    if y_prob.ndim == 2 and y_prob.shape[1] >= 2:
+        try:
+            metrics["roc_auc"] = float(
+                roc_auc_score(y_true, y_prob, multi_class="ovr", average="macro")
+            )
+        except ValueError:
+            metrics["roc_auc"] = None
+
+    return metrics
+
+
 def evaluate_model(model, test_loader):
     model.eval()
-    all_preds, all_labels = [], []
+    all_preds, all_labels, all_probs = [], [], []
 
     with torch.no_grad():
         for inputs, labels in test_loader:
             inputs = inputs.to(DEVICE)
             outputs = model(inputs)
+            probs = torch.softmax(outputs, dim=1)
             _, preds = torch.max(outputs, 1)
             all_preds.extend(preds.cpu().numpy())
-            all_labels.extend(labels.numpy())
+            all_labels.extend(labels.cpu().numpy())
+            all_probs.extend(probs.cpu().numpy())
 
-    report = classification_report(all_labels, all_preds, target_names=CLASS_NAMES, output_dict=True)
+    report = classification_report(all_labels, all_preds, target_names=CLASS_NAMES, output_dict=True, zero_division=0)
     cm = confusion_matrix(all_labels, all_preds)
+    eval_metrics = summarize_evaluation_metrics(all_labels, all_preds, all_probs, CLASS_NAMES)
 
-    print(classification_report(all_labels, all_preds, target_names=CLASS_NAMES))
+    print(classification_report(all_labels, all_preds, target_names=CLASS_NAMES, zero_division=0))
+    print("\nMétricas adicionales de evaluación:")
+    for key, value in eval_metrics.items():
+        if key == "per_class":
+            continue
+        if value is None:
+            print(f"  {key}: n/a")
+        else:
+            print(f"  {key}: {value:.4f}")
 
     with open(os.path.join(METRICS_DIR, "classification_report.json"), "w") as f:
         json.dump(report, f, indent=2)
+
+    with open(os.path.join(METRICS_DIR, "evaluation_metrics.json"), "w") as f:
+        json.dump(eval_metrics, f, indent=2)
 
     _plot_confusion_matrix(cm)
     return report, cm
