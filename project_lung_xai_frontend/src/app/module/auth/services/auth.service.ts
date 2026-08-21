@@ -15,7 +15,7 @@ type AuthStatus = 'checking' | 'authenticated' | 'not-authenticated';
 export class AuthService {
     private _authStatus = signal<AuthStatus>('checking');
     private _user = signal<UserResponse | null>(null);
-    private _token = signal<string | null>(localStorage.getItem('token'));
+    private _token = signal<string | null>(typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null);
 
     private http = inject(HttpClient);
     private env = environment.baseUrl;
@@ -47,7 +47,7 @@ export class AuthService {
     }
 
     public checkStatus(): Observable<boolean> {
-        const token = localStorage.getItem('token');
+        const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;
 
         if (!token) {
             this.logout();
@@ -68,8 +68,14 @@ export class AuthService {
         this._token.set(null);
         this._user.set(null);
         this._authStatus.set('not-authenticated');
+        if (typeof localStorage !== 'undefined') {
 
-        // localStorage.removeItem('token');
+            localStorage.removeItem('token');
+            localStorage.removeItem('cod_role');
+
+        }
+
+
     }
 
     private handleAuthSuccess({ data }: authResponse) {
@@ -77,7 +83,11 @@ export class AuthService {
         this._authStatus.set('authenticated');
         this._token.set(data.token);
 
-        localStorage.setItem('token', data.token);
+        if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('cod_role', data.user.cod_role.toString());
+
+        }
         return true;
     }
 

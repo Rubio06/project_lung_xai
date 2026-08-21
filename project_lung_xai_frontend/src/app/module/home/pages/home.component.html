@@ -1,0 +1,48 @@
+<div class="drawer lg:drawer-open">
+    <input id="lx-drawer" type="checkbox" class="drawer-toggle" />
+
+    <!-- MAIN CONTENT -->
+    <div class="drawer-content flex flex-col min-h-screen">
+        <app-nav-bar />
+
+        <main class="flex-1 overflow-y-auto px-3 py-4">
+            <router-outlet />
+        </main>
+    </div>
+    <!-- SIDEBAR -->
+    <div class="drawer-side z-40">
+        <label for="lx-drawer" aria-label="cerrar menú" class="drawer-overlay"></label>
+        <aside class="w-72 min-h-full sidebar-gradient text-white flex flex-col">
+
+            <app-header-sidebar />
+
+            <app-subtitle-sidebar />
+
+            <nav class="flex-1 overflow-y-auto px-3 py-4 sidebar-body">
+                <p class="lx-divider-label text-[11px] font-bold text-violet-200 px-3 mb-6">MENÚ PRINCIPAL</p>
+
+                <ul class="menu p-4 gap-0 text-sm w-full mx-auto flex flex-col flex-nowrap max-h-112.5 overflow-y-auto">
+                    @for (item of items(); track item.cod_route) {
+                        <app-sidebarmenu [items]="item" [level]="0" />
+                    }
+                </ul>
+            </nav>
+
+            <!-- @if (authService.authStatus() == 'authenticated') { -->
+
+                <button type="button" class="px-3 py-4 border-t border-white/10  sidebar-body cursor-pointer" >
+                    <b>
+                        <a class="lx-item flex items-center gap-3 rounded-lg text-violet-200 py-2.5 px-3 text-sm"
+                            routerLink="/auth/login" (click)="authService.logout()"
+                        >
+
+                            <app-icons name="logout" [klass]="'h-4.5 w-4.5'" [strokeWidth]="2" />
+
+                            Cerrar sesión
+                        </a>
+                    </b>
+                </button>
+            <!-- } -->
+        </aside>
+    </div>
+</div>

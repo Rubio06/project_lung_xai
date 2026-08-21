@@ -23,7 +23,7 @@ namespace _3.DataLayer.Repositories
             {
                 await cn.OpenAsync();
 
-                using var command = new SqlCommand(StoredProcedures.SP_VALIDAR_USUARIO, cn);
+                using var command = new SqlCommand(StoredProcedures.SP_VALIDATE_USER, cn);
 
                 command.CommandType = CommandType.StoredProcedure;
 
@@ -50,6 +50,34 @@ namespace _3.DataLayer.Repositories
 
             return user;
         }
+
+        public async Task<UniqueUser?> GetByIdAsync(int cod_user)
+        {
+            UniqueUser? user = null;
+            using (var cn = new SqlConnection(_connectionString))
+            {
+                await cn.OpenAsync();
+                using var command = new SqlCommand(StoredProcedures.SP_GET_USER_BY_ID, cn);
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    if (await reader.ReadAsync())
+                    {
+                        user = new UniqueUser()
+                        {
+                            cod_user = Convert.ToInt32(reader["cod_user"]),
+                            username = reader["username"].ToString()!,
+                            name = reader["name"].ToString()!,
+                            cod_role = Convert.ToInt32(reader["cod_role"]),
+                            password_hash = reader["password_hash"].ToString()!,
+                            name_role = reader["name_role"].ToString()!,
+                        };
+                    }
+                }
+            }
+            return user;
+        }
+
     }
 }
-

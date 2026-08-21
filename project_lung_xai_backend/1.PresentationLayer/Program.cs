@@ -6,7 +6,9 @@ using _3.DataLayer.Interface;
 using _3.DataLayer.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using System.Text;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +23,10 @@ builder.Services.AddSwaggerGen();
 var sqlString = builder.Configuration.GetConnectionString("sqlString");
 builder.Services.AddScoped<IUniqueUserDL>(u => new UniqueUserDL(sqlString!));
 builder.Services.AddScoped<IUniqueUserBL, UniqueUserBL>();
+
+builder.Services.AddScoped<IHomeDL>(u => new HomeDL(sqlString!));
+builder.Services.AddScoped<IHomeBL, HomeBL>();
+
 builder.Services.AddScoped<JwtBL>();
 
 // Configuración JWT
@@ -57,6 +63,36 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod();
         // .AllowCredentials(); // solo si usas cookies/auth con credenciales
+    });
+});
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "1.PresentationLayer", Version = "v1" });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Ingresa tu token JWT (sin la palabra 'Bearer', solo el token)"
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new List<string>()
+        }
     });
 });
 

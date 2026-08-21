@@ -1,5 +1,6 @@
 ﻿using _2.BusinessLayer.Interface;
 using _2.BusinessLayer.Service;
+
 using _3.DataLayer.Entities;
 using _3.DataLayer.Interface;
 using _3.DataLayer.Repositories;
@@ -15,6 +16,7 @@ namespace _2.BusinessLayer.Services
         public UniqueUserBL(IUniqueUserDL uniqueUserDL, JwtBL jwtService)
         {
             _uniqueUserDL = uniqueUserDL;
+            
             _jwtService = jwtService;
         }
 
@@ -24,6 +26,12 @@ namespace _2.BusinessLayer.Services
         {
             var users = await _uniqueUserDL.GetAllWhereAsync(username);
             return users;
+        }
+
+        public async Task<UniqueUser?> GetByIdAsync(int cod_user)
+        {
+            var user = await _uniqueUserDL.GetByIdAsync(cod_user);
+            return user;
         }
 
         public string GenerateToken(UniqueUser user)

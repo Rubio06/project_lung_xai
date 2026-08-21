@@ -57,30 +57,36 @@ namespace _1.PresentationLayer.Controllers
                 }));
         }
 
-        [Authorize]
+        [Authorize]   // <-- ¿está esto?
         [HttpGet("check-status")]
-        public IActionResult CheckStatus()
+        public async Task<IActionResult> CheckStatus()
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var username = User.FindFirstValue(ClaimTypes.Name);
+            var cod_user = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var cod_role = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            if (userId == null)
+            if (cod_user == null)
             {
                 return Unauthorized(new ApiResponse<object>(false, "Token inválido"));
             }
 
-            // Opcional: regenerar el token (renovación de sesión)
-            // var newToken = _uniqueUserBL.GenerateToken(...);
+            var user = await _uniqueUserBL.GetByIdAsync(Convert.ToInt32(cod_user)); // ajusta al nombre real si existe
+            if (user == null)
+            {
+                return Unauthorized(new ApiResponse<object>(false, "Usuario no encontrado"));
+            }
+
+            var newToken = _uniqueUserBL.GenerateToken(user);
+            user.password_hash = string.Empty;
 
             return Ok(new ApiResponse<object>(
                 true,
                 "Sesión válida",
                 new
                 {
-                    id = userId,
-                    username = username,
-                }
-            ));
+                    token = newToken,
+                    cod_role,
+                    user
+                }));
         }
 
     }

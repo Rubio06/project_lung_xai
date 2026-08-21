@@ -9,12 +9,9 @@ using System.Threading.Tasks;
 
 namespace _2.BusinessLayer.Interface
 {
-    public interface IUniqueUserBL
+    public interface IHomeBL
     {
-        Task<UniqueUser?> LoginAsync(string username);
-        string GenerateToken(UniqueUser user);
-
-        Task<UniqueUser?> LoginAsync(string username, string password);
+        Task<List<Routes>> RoutesAsync(int cod_role);
     }
 }
 

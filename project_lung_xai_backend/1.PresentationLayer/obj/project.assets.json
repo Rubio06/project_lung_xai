@@ -1914,23 +1914,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ASUS\\.nuget\\packages\\": {},
+    "C:\\Users\\enocr\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\1.PresentationLayer\\1.PresentationLayer.csproj",
+      "projectUniqueName": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\1.PresentationLayer\\1.PresentationLayer.csproj",
       "projectName": "1.PresentationLayer",
-      "projectPath": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\1.PresentationLayer\\1.PresentationLayer.csproj",
-      "packagesPath": "C:\\Users\\ASUS\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\1.PresentationLayer\\obj\\",
+      "projectPath": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\1.PresentationLayer\\1.PresentationLayer.csproj",
+      "packagesPath": "C:\\Users\\enocr\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\1.PresentationLayer\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\ASUS\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\enocr\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -1946,14 +1946,14 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\2.BusinessLayer\\2.BusinessLayer\\2.BusinessLayer.csproj": {
-              "projectPath": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\2.BusinessLayer\\2.BusinessLayer\\2.BusinessLayer.csproj"
+            "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\2.BusinessLayer\\2.BusinessLayer\\2.BusinessLayer.csproj": {
+              "projectPath": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\2.BusinessLayer\\2.BusinessLayer\\2.BusinessLayer.csproj"
             },
-            "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj": {
-              "projectPath": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj"
+            "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj": {
+              "projectPath": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj"
             },
-            "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\4.Common\\4.Common.csproj": {
-              "projectPath": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai-main\\project_lung_xai_backend\\4.Common\\4.Common.csproj"
+            "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\4.Common\\4.Common.csproj": {
+              "projectPath": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\4.Common\\4.Common.csproj"
             }
           }
         }
@@ -2014,7 +2014,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.311/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.316/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

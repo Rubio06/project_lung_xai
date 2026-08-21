@@ -1,35 +1,74 @@
 /* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+
 @plugin "daisyui" {
-  themes: light --default
+    themes: light --default
 }
 
 .slide-in-right {
-  animation: slideInRight 0.3s ease-out;
+    animation: slideInRight 0.3s ease-out;
 }
 
 .slide-out-right {
-  animation: slideOutRight 0.3s ease-in;
+    animation: slideOutRight 0.3s ease-in;
 }
 
 @keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
 }
 
 @keyframes slideOutRight {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(100%);
-    opacity: 0;
-  }
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+:root {
+  --lx-violet-header: #44368E;  /* franja del logo (arriba) */
+  --lx-violet-body:   #383674;  /* resto del sidebar (perfil, menú, footer) */
+  --lx-accent:        #05010c3a; /* ítem activo, badges, iconos destacados */
+}
+
+.sidebar-header {
+  background: var(--lx-violet-header);
+}
+
+.sidebar-body {
+  background: var(--lx-violet-body);
+}
+
+.lx-active {
+    background: var(--lx-accent);
+    box-shadow: 0 4px 14px rgba(62, 27, 122, 0.45);
+}
+
+.lx-item {
+    transition: background .15s ease, padding-left .15s ease;
+}
+
+.lx-item:not(.lx-active):hover {
+    background: rgba(255, 255, 255, 0.06);
+    padding-left: 1.15rem;
+}
+
+.lx-divider-label {
+    letter-spacing: .12em;
+}
+
+.lx-status-dot {
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
 }

@@ -2,9 +2,31 @@
   "openapi": "3.0.1",
   "info": {
     "title": "1.PresentationLayer",
-    "version": "1.0"
+    "version": "v1"
   },
   "paths": {
+    "/system/home/get-routes": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "parameters": [
+          {
+            "name": "cod_role",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/system/auth/login": {
       "post": {
         "tags": [
@@ -65,6 +87,19 @@
         },
         "additionalProperties": false
       }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "Ingresa tu token JWT (sin la palabra 'Bearer', solo el token)",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
     }
-  }
+  },
+  "security": [
+    {
+      "Bearer": [ ]
+    }
+  ]
 }
