@@ -38,6 +38,9 @@ namespace _3.DataLayer.Repositories
                             cod_user = Convert.ToInt32(reader["cod_user"]),
                             username = reader["username"].ToString()!,
                             name = reader["name"].ToString()!,
+                            //first_name = reader["first_name"].ToString()!,
+                            //state = reader["state"].ToString()!,
+
                             cod_role = Convert.ToInt32(reader["cod_role"]),
                             password_hash = reader["password_hash"].ToString()!,
 
@@ -64,11 +67,13 @@ namespace _3.DataLayer.Repositories
                 {
                     if (await reader.ReadAsync())
                     {
-                        user = new UniqueUser()
+                        user = new  ()
                         {
                             cod_user = Convert.ToInt32(reader["cod_user"]),
                             username = reader["username"].ToString()!,
                             name = reader["name"].ToString()!,
+                            first_name = reader["first_name"].ToString()!,
+                            state = reader["state"].ToString()!,
                             cod_role = Convert.ToInt32(reader["cod_role"]),
                             password_hash = reader["password_hash"].ToString()!,
                             name_role = reader["name_role"].ToString()!,

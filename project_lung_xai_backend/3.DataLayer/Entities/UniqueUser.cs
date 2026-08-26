@@ -12,6 +12,9 @@ namespace _3.DataLayer.Entities
         public string username { get; set; }
         public int cod_role { get; set; }
         public string name { get; set; }
+        public string first_name { get; set; }
+        public string state { get; set; }
+
         public string password_hash { get; set; }
         public string name_role { get; set; }
 

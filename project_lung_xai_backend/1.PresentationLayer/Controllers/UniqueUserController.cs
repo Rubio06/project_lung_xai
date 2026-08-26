@@ -30,7 +30,7 @@ namespace _1.PresentationLayer.Controllers
                 string.IsNullOrWhiteSpace(request.password))
             {
                 return BadRequest(
-                    new ApiResponse<object>(false, "El usuario y la contraseña son obligatorios"));
+                    new ApiResponse<object>(3, "El usuario y la contraseña son obligatorios"));
             }
 
             var user = await _uniqueUserBL.LoginAsync(
@@ -40,7 +40,7 @@ namespace _1.PresentationLayer.Controllers
             if (user == null)
             {
                 return Unauthorized(
-                    new ApiResponse<object>(false, "El usuario o contraseña es incorrecta"));
+                    new ApiResponse<object>(2, "El usuario o contraseña es incorrecta"));
             }
 
             var token = _uniqueUserBL.GenerateToken(user);
@@ -48,7 +48,7 @@ namespace _1.PresentationLayer.Controllers
             user.password_hash = string.Empty;
 
             return Ok(new ApiResponse<object>(
-                true,
+                1,
                 "Credenciales Correctas. Ingresando al Sistema.",
                 new
                 {
@@ -66,20 +66,20 @@ namespace _1.PresentationLayer.Controllers
 
             if (cod_user == null)
             {
-                return Unauthorized(new ApiResponse<object>(false, "Token inválido"));
+                return Unauthorized(new ApiResponse<object>(0, "Token inválido"));
             }
 
             var user = await _uniqueUserBL.GetByIdAsync(Convert.ToInt32(cod_user)); // ajusta al nombre real si existe
             if (user == null)
             {
-                return Unauthorized(new ApiResponse<object>(false, "Usuario no encontrado"));
+                return Unauthorized(new ApiResponse<object>(0, "Usuario no encontrado"));
             }
 
             var newToken = _uniqueUserBL.GenerateToken(user);
             user.password_hash = string.Empty;
 
             return Ok(new ApiResponse<object>(
-                true,
+                1,
                 "Sesión válida",
                 new
                 {

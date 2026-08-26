@@ -1,0 +1,14 @@
+/* .global-loader {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: grid;
+	place-items: center;
+	background: rgba(22, 22, 22, 0.466);
+}
+
+.global-loader .loading {
+	width: 4.5rem;
+	height: 4.5rem;
+	color: #8f8c99;
+} */

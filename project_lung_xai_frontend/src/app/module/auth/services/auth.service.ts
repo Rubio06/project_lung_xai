@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { User } from '../interfaces/auth.interface';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '@environments/environment';
 import { authResponse, UserResponse } from '../interfaces/auth-response.interface';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -39,10 +39,20 @@ export class AuthService {
     user = computed<UserResponse | null>(() => this._user());
     token = computed<string | null>(() => this._token());
 
-    public login(user: User): Observable<boolean> {
+    public login(user: User): Observable<authResponse> {
         return this.http.post<authResponse>(`${this.env}system/auth/login`, user).pipe(
-            map((resp) => this.handleAuthSuccess(resp)),
-            catchError((err) => this.handleAuthError(err))
+            tap((resp) => {
+                if (resp.success === 1) {
+                    this.handleAuthSuccess(resp);
+                    return;
+                }
+
+                this.logout();
+            }),
+            catchError((err) => {
+                this.logout();
+                return throwError(() => err);
+            })
         );
     }
 
@@ -59,7 +69,7 @@ export class AuthService {
             //     'Authorization': `Bearer ${token}`
             // }
         }).pipe(
-            map((resp) => this.handleAuthSuccess(resp)),
+            map((resp) => resp.success === 1 && this.handleAuthSuccess(resp)),
             catchError((err) => this.handleAuthError(err))
         );
     }

@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj": {}
+    "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj": {}
   },
   "projects": {
-    "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj": {
+    "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj",
+        "projectUniqueName": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj",
         "projectName": "3.DataLayer",
-        "projectPath": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj",
-        "packagesPath": "C:\\Users\\enocr\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\enocr\\Desktop\\proyecto_cancer_pulmon\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\obj\\",
+        "projectPath": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\3.DataLayer.csproj",
+        "packagesPath": "C:\\Users\\ASUS\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\ASUS\\OneDrive\\Desktop\\project_lung_xai\\project_lung_xai_backend\\3.DataLayer\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\enocr\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\ASUS\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],

@@ -4,26 +4,38 @@ import { HeaderSidebarComponent } from '../components/header-sidebar/header-side
 import { SubtitleSidebarComponent } from '../components/header-subtitle/subtitle-sidebar.component';
 import { RouterOutlet, RouterLinkWithHref } from '@angular/router';
 import { SidebarmenuComponent } from '../../../shared/components/sidebarmenu/sidebarmenu.component';
-import { MENU_ITEMS, MenuItem } from '../interfaces/sidebarmenu.interface';
 import { NavBarComponent } from '../components/nav-bar/nav-bar.component';
 import { IconsComponent } from '../../../shared/components/icons/icons.component';
 import { HomeService } from '../service/home.service';
 import { ResponseRoute } from '../interfaces/home.interface';
+import { LoadingService } from '../../../core/services/loading.service';
+import { GlobalLoaderComponent } from '../../../shared/components/global-loader/global-loader.component';
+import { LogoutComponent } from '../components/logout/logout.component';
 
 @Component({
     selector: 'app-home',
-    imports: [HeaderSidebarComponent, SubtitleSidebarComponent, SidebarmenuComponent, NavBarComponent, RouterOutlet, IconsComponent, RouterLinkWithHref],
+    imports: [
+                HeaderSidebarComponent, 
+                SubtitleSidebarComponent, 
+                SidebarmenuComponent, 
+                NavBarComponent, 
+                RouterOutlet, 
+                GlobalLoaderComponent,
+                // RouterLinkWithHref,
+                LogoutComponent
+            ],
     templateUrl: './home.component.html',
     styleUrl: './home.component.css',
 })
 export class HomeComponent implements OnInit {
     public authService = inject(AuthService);
     private homeService = inject(HomeService);
-
+    public loadingService = inject(LoadingService);
     public items = signal<ResponseRoute[]>([])
 
     ngOnInit(): void {
-        this.getRoutes()
+        this.getRoutes();
+
     }
 
 

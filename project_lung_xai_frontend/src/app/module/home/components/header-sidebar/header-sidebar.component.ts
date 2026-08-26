@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { UserResponse } from '../../../auth/interfaces/auth-response.interface';
 
 @Component({
     selector: 'app-header-sidebar',
@@ -8,5 +9,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 })
 export class HeaderSidebarComponent {
 
-    
 }

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, type OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, type OnInit } from '@angular/core';
 import { IconsComponent } from '../../../../shared/components/icons/icons.component';
+import { UserResponse } from '../../../auth/interfaces/auth-response.interface';
 
 @Component({
     selector: 'app-subtitle-sidebar',
@@ -8,6 +9,6 @@ import { IconsComponent } from '../../../../shared/components/icons/icons.compon
     styleUrls: ['./subtitle-sidebar.component.css'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SubtitleSidebarComponent implements OnInit {
-    ngOnInit(): void { }
+export class SubtitleSidebarComponent {
+    public user = input<UserResponse | null>();
 }

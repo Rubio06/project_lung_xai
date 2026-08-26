@@ -1,25 +1,71 @@
-<form class="flex flex-col items-center justify-center h-screen" (ngSubmit)="onSubmit()" [formGroup]="loginForm">
-    <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
-        <legend class="fieldset-legend">Login</legend>
+<main class="login-shell">
+    <section class="login-showcase" aria-label="Información de Lung XAI">
+        <app-carrusel />  
+    </section>
 
-        <label class="label">Username</label>
-        <input type="text" class="input" placeholder="Username" formControlName="username" />
+    <section class="login-panel card rounded-none border-0 bg-base-100 ">
+        <div class="login-content">
+            <div class="login-brand-row">
+                <app-login-icon />
+            </div>
+            <div class="login-heading flex justify-center flex-col text-center mb-5">
+                <span class="panel-kicker">Sistema Inteligente</span>
+                <h2>Inicia sesión</h2>
+                <div>Accede a tu espacio inteligente de análisis pulmonar.</div>
+            </div>
 
-        <label class="label">Password</label>
-        <input type="password" class="input" placeholder="Password" formControlName="password" />
-
-        <button class="btn btn-neutral mt-4" type="submit">Login</button>
-    </fieldset>
-</form>
+            <form class="login-form" (ngSubmit)="onSubmit()" [formGroup]="loginForm">
+                <div class="field-group form-control">
+                    <label class="label" for="username"><span>Usuario</span></label>
+                    <input
+                        id="username"
+                        class="input input-bordered w-full"
+                        type="text"
+                        placeholder="Escribe tu usuario"
+                        autocomplete="username"
+                        formControlName="username"
+                    />
+                </div>
+                <div class="field-group form-control">
+                    <label class="label" for="password"><span>Contraseña</span></label>
+                    <input
+                        id="password"
+                        class="input input-bordered w-full"
+                        type="password"
+                        placeholder="Escribe tu contraseña"
+                        autocomplete="current-password"
+                        formControlName="password"
+                    />
+                </div>
+                <button
+                    class="submit-button btn btn-primary"
+                    type="submit"
+                    [disabled]="isLoading()"
+                >
+                    @if (isLoading()) {
+                        <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+                        Validando acceso...
+                    } @else {
+                        Entrar al Portal
+                    }
+                </button>
+            </form>
+            <div class="login-security">
+                <span aria-hidden="true">&#9679;</span> Acceso protegido para personal autorizado
+            </div>
+        </div>
+    </section>
+</main>
 @if (hasError()) {
     <div
-        role="alert" class="alert alert-error fixed bottom-5 right-5 w-52"
+        role="alert"
+        class="alert fixed bottom-5 right-5 w-100"
+        [class.alert-warning]="repeatMethodUtils.alertType() === 'warning'"
+        [class.alert-error]="repeatMethodUtils.alertType() === 'danger'"
         animate.enter="slide-in-right"
         animate.leave="slide-out-right">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span>Por favor revise sus credenciales.</span>
+
+        <app-icons [name]="repeatMethodUtils.alertType()" [klass]="'h-6 w-6 shrink-0'" [strokeWidth]="2" />
+        <span class="text-[15px]">{{ repeatMethodUtils.errorMessage() || errorMessage() }}</span>
     </div>
 }
