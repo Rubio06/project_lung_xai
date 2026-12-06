@@ -1,8 +1,14 @@
-<div class="flex items-center gap-5 px-5 py-8 border border-white/10 sidebar-body">
+<div class="mx-3 mt-4 flex items-center gap-3.5 rounded-2xl bg-white/[0.06] border border-white/10 px-4 py-3.5">
     <div class="avatar placeholder">
-        <div class="bg-white/15 text-white rounded-full w-14 flex items-center justify-center">
-            <app-icons name="user" [klass]="'w-9 h-9'" [strokeWidth]="2" />
-        </div>
+        @if (fotoUrl(); as photoUrl) {
+            <div class="rounded-full w-11 h-11 ring-2 ring-violet-300/40 ring-offset-0">
+                <img [src]="photoUrl" alt="Foto de perfil" class="w-11 h-11 rounded-full object-cover" />
+            </div>
+        } @else {
+            <div class="bg-white/15 text-white rounded-full w-11 h-11 flex items-center justify-center ring-2 ring-violet-300/40">
+                <app-icons name="user" [klass]="'w-6 h-6'" [strokeWidth]="2" />
+            </div>
+        }
     </div>
     <div class="min-w-0">
         @switch (user()?.cod_role) {
@@ -18,7 +24,7 @@
             }
             @case (3) {
                 <p class="font-semibold text-[15px] truncate">
-                   Inv. {{ user()?.name }} {{ user()?.first_name }}
+                    Inv. {{ user()?.name }} {{ user()?.first_name }}
                 </p>
             }
             @default {

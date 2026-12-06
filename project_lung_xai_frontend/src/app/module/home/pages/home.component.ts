@@ -1,28 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { AuthService } from '../../auth/services/auth.service';
 import { HeaderSidebarComponent } from '../components/header-sidebar/header-sidebar.component';
-import { SubtitleSidebarComponent } from '../components/header-subtitle/subtitle-sidebar.component';
 import { RouterOutlet, RouterLinkWithHref } from '@angular/router';
 import { SidebarmenuComponent } from '../../../shared/components/sidebarmenu/sidebarmenu.component';
 import { NavBarComponent } from '../components/nav-bar/nav-bar.component';
 import { IconsComponent } from '../../../shared/components/icons/icons.component';
 import { HomeService } from '../service/home.service';
 import { ResponseRoute } from '../interfaces/home.interface';
+import { groupMenu } from '../interfaces/menu-groups';
 import { LoadingService } from '../../../core/services/loading.service';
+import { SidebarService } from '../../../core/services/sidebar.service';
 import { GlobalLoaderComponent } from '../../../shared/components/global-loader/global-loader.component';
-import { LogoutComponent } from '../components/logout/logout.component';
 
 @Component({
     selector: 'app-home',
     imports: [
-                HeaderSidebarComponent, 
-                SubtitleSidebarComponent, 
-                SidebarmenuComponent, 
-                NavBarComponent, 
-                RouterOutlet, 
+                HeaderSidebarComponent,
+                SidebarmenuComponent,
+                NavBarComponent,
+                RouterOutlet,
                 GlobalLoaderComponent,
-                // RouterLinkWithHref,
-                LogoutComponent
+                IconsComponent,
             ],
     templateUrl: './home.component.html',
     styleUrl: './home.component.css',
@@ -31,16 +29,21 @@ export class HomeComponent implements OnInit {
     public authService = inject(AuthService);
     private homeService = inject(HomeService);
     public loadingService = inject(LoadingService);
+    public sidebar = inject(SidebarService);
     public items = signal<ResponseRoute[]>([])
+
+    /** Modulos del menu repartidos por grupo (ver interfaces/menu-groups.ts) */
+    public menuGroups = computed(() => groupMenu(this.items()));
 
     ngOnInit(): void {
         this.getRoutes();
-
     }
 
 
     public getRoutes() {
         const user = this.authService.user();
+
+        console.log("los datos son " + JSON.stringify(user))
         const codRole = user?.cod_role;
 
         if (!codRole) {
@@ -78,7 +81,7 @@ export class HomeComponent implements OnInit {
                 if (parent) {
                     // el path completo del hijo = path completo del padre + el propio segmento
                     node.full_path = `${parent.full_path}/${node.route_path}`;
-                    
+
                     parent.children!.push(node);
                 } else {
                     node.full_path = node.route_path;

@@ -56,6 +56,22 @@ export class AuthService {
         );
     }
 
+    public recoverPassword(email: string): Observable<{ success: number; message: string; data?: any }> {
+        return this.http.post<{ success: number; message: string; data?: any }>(
+            `${this.env}system/auth/recover-password`,
+            { email }
+        );
+    }
+
+    public resetPassword(token: string, newPassword: string): Observable<{ success: number; message: string; data?: any }> {
+        return this.http.post<{ success: number; message: string; data?: any }>(
+            `${this.env}system/auth/reset-password`,
+            { token, newPassword }
+        );
+    }
+
+
+
     public checkStatus(): Observable<boolean> {
         const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;
 

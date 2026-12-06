@@ -1,0 +1,182 @@
+﻿using _1.PresentationLayer.DTOs;
+using _2.BusinessLayer.Interface;
+using _2.BusinessLayer.Service;
+using _4.Common.Wappers;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.Security.Claims;
+using System.Threading.Tasks;
+
+namespace _1.PresentationLayer.Controllers
+{
+    [Route("system/auth")]
+    [ApiController]
+    public class AuthController : ControllerBase
+    {
+        private readonly IAuthBL _uniqueUserBL;
+        private readonly IEmailService _emailService;
+        private readonly IConfiguration _configuration;
+        private readonly JwtBL _jwtBL;
+
+        public AuthController(IAuthBL uniqueUserBL, IEmailService emailService, IConfiguration configuration, JwtBL jwtBL)
+        {
+            _uniqueUserBL = uniqueUserBL;
+            _emailService = emailService;
+            _configuration = configuration;
+            _jwtBL = jwtBL;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] AuthDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.username) ||
+                string.IsNullOrWhiteSpace(request.password))
+            {
+                return BadRequest(
+                    new ApiResponse<object>(3, "El usuario y la contrasenia son obligatorios"));
+            }
+
+            var user = await _uniqueUserBL.LoginAsync(
+                request.username,
+                request.password);
+
+            if (user == null)
+            {
+                return Unauthorized(
+                    new ApiResponse<object>(2, "El usuario o contrasenia es incorrecta"));
+            }
+
+            var token = _uniqueUserBL.GenerateToken(user);
+            user.password_hash = string.Empty;
+
+            return Ok(new ApiResponse<object>(
+                1,
+                "Credenciales Correctas. Ingresando al Sistema.",
+                new
+                {
+                    token,
+                    user
+                }));
+        }
+
+        [AllowAnonymous]
+        [HttpPost("recover-password")]
+        public async Task<IActionResult> RecoverPassword([FromBody] RecoverPasswordDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.email))
+            {
+                return BadRequest(
+                    new ApiResponse<object>(3, "El correo electronico es obligatorio"));
+            }
+
+            var cleanEmail = request.email.Trim();
+            var user = await _uniqueUserBL.LoginAsync(cleanEmail);
+
+            if (user == null)
+            {
+                return NotFound(
+                    new ApiResponse<object>(2, "No se encontro ningun usuario asociado a este correo electronico"));
+            }
+
+            var token = _jwtBL.GeneratePasswordResetToken(user, 30);
+            var frontendUrl = _configuration["FrontendUrl"] ?? "http://localhost:4200";
+            var resetLink = $"{frontendUrl}/auth/reset-password?token={Uri.EscapeDataString(token)}";
+
+            try
+            {
+                var displayName = !string.IsNullOrWhiteSpace(user.name) ? user.name : user.username;
+                var targetEmail = !string.IsNullOrWhiteSpace(user.email) ? user.email : cleanEmail;
+                await _emailService.SendPasswordResetEmailAsync(targetEmail, displayName, resetLink);
+
+                return Ok(new ApiResponse<object>(
+                    1,
+                    "Correo de recuperacion enviado exitosamente. Revisa tu bandeja de entrada."));
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse<object>(
+                    0,
+                    $"Error al enviar el correo: {ex.Message}"));
+            }
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.token) || string.IsNullOrWhiteSpace(request.newPassword))
+            {
+                return BadRequest(
+                    new ApiResponse<object>(3, "El token y la nueva contrasenia son obligatorios"));
+            }
+
+            if (request.newPassword.Length < 6)
+            {
+                return BadRequest(
+                    new ApiResponse<object>(3, "La contrasenia debe tener al menos 6 caracteres"));
+            }
+
+            var principal = _jwtBL.ValidatePasswordResetToken(request.token);
+            if (principal == null)
+            {
+                return BadRequest(
+                    new ApiResponse<object>(2, "El enlace de recuperacion es invalido o ha expirado. Por favor, solicita uno nuevo."));
+            }
+
+            var codUserClaim = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(codUserClaim) || !int.TryParse(codUserClaim, out int codUser))
+            {
+                return BadRequest(
+                    new ApiResponse<object>(2, "Token de usuario invalido"));
+            }
+
+            var success = await _uniqueUserBL.ResetPasswordAsync(codUser, request.newPassword);
+            if (!success)
+            {
+                return StatusCode(500,
+                    new ApiResponse<object>(0, "No se pudo actualizar la contrasenia. Intentalo nuevamente."));
+            }
+
+            return Ok(new ApiResponse<object>(
+                1,
+                "Tu contrasenia ha sido actualizada con exito. Ya puedes iniciar sesion con tu nueva contrasenia."));
+        }
+
+        [AllowAnonymous]
+        [Authorize]
+        [HttpGet("check-status")]
+        public async Task<IActionResult> CheckStatus()
+        {
+            var cod_user = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var cod_role = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (cod_user == null)
+            {
+                return Unauthorized(new ApiResponse<object>(3, "Token invalido"));
+            }
+
+            var user = await _uniqueUserBL.GetByIdAsync(Convert.ToInt32(cod_user));
+            if (user == null)
+            {
+                return Unauthorized(new ApiResponse<object>(2, "Usuario no encontrado"));
+            }
+
+            var newToken = _uniqueUserBL.GenerateToken(user);
+            user.password_hash = string.Empty;
+
+            return Ok(new ApiResponse<object>(
+                1,
+                "Sesion valida",
+                new
+                {
+                    token = newToken,
+                    cod_role,
+                    user
+                }));
+        }
+    }
+}

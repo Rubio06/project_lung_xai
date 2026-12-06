@@ -1,0 +1,18 @@
+﻿using System;
+
+namespace _3.DataLayer.Entities
+{
+    public class AuthEntities
+    {
+        public int cod_user { get; set; }
+        public string username { get; set; } = string.Empty;
+        public int cod_role { get; set; }
+        public string name { get; set; } = string.Empty;
+        public string first_name { get; set; } = string.Empty;
+        public string? email { get; set; }
+        public string state { get; set; } = string.Empty;
+        public string photo_url { get; set; } = string.Empty;
+        public string password_hash { get; set; } = string.Empty;
+        public string name_role { get; set; } = string.Empty;
+    }
+}

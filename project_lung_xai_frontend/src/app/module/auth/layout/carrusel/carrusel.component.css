@@ -1,7 +1,7 @@
 :host {
     display: block;
     min-height: 100vh;
-    color: #383674;
+    color: #0f1e3d;
     font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
 }
 
@@ -32,7 +32,7 @@
 
 .showcase-eyebrow,
 .panel-kicker {
-    color: #665b97;
+    color: #4a6285;
     font-size: 0.77rem;
     font-weight: bold;
     letter-spacing: 0.16em;
@@ -52,7 +52,7 @@
 .showcase-copy p {
     max-width: 470px;
     margin: 0;
-    color: #ebe9ff;
+    color: #e2e8f0;
     font-size: 1.05rem;
     line-height: 1.6;
 }
@@ -75,14 +75,14 @@
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 50%;
     color: #fff;
-    background: rgba(56, 54, 116, 0.55);
+    background: rgba(15, 30, 61, 0.55);
     cursor: pointer;
     font-size: 1.15rem;
 }
 
 .icon-button:hover {
-    background: #c5b8ff;
-    color: #383674;
+    background: #cbd5e1;
+    color: #0f1e3d;
 }
 
 .slide-dots {
@@ -101,7 +101,7 @@
 }
 
 .slide-dots button.is-active {
-    background: #c5b8ff;
+    background: #cbd5e1;
 }
 
 @media (max-width: 800px) {

@@ -1,3 +1,140 @@
 :host {
   display: block;
 }
+
+/* Barra superior: gris azul (elegido en el probador) */
+.lx-navbar {
+  color: #0f1e3d;
+  background: #e6ebf2;
+  border-bottom: 1px solid rgba(15, 30, 61, 0.1);
+}
+
+/* Widgets "subrayados": sin fondo, linea grafito abajo */
+.lx-underline {
+  border-bottom: 2px solid #334155;
+  padding-bottom: 4px;
+}
+
+/* Icono del modulo: cuadro grafito con brillo suave */
+.lx-page-icon {
+  background: linear-gradient(145deg, #475569 0%, #334155 45%, #1e293b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 14px -6px rgba(15, 23, 42, 0.55);
+}
+
+/* Titulo: entra con un leve deslizamiento al cambiar de pagina */
+.lx-page-title {
+  animation: lx-title-in 0.35s ease both;
+}
+
+@keyframes lx-title-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Boton "Nueva prediccion": grafito solido */
+.lx-cta {
+  background: #334155;
+  box-shadow: 0 2px 6px -2px rgba(15, 30, 61, 0.4);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.lx-cta:hover {
+  background: var(--lx-navy-top);
+  transform: translateY(-1px);
+}
+
+/* Botones de icono (pantalla completa, notificaciones) */
+.lx-icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+  color: #334155;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+button.lx-icon-btn:not(.hidden) {
+  display: flex;
+}
+
+.lx-icon-btn:hover,
+.lx-icon-btn-on {
+  background: rgba(51, 65, 85, 0.1);
+}
+
+/* Opciones del menu del usuario */
+.lx-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #334155;
+  transition: background 0.15s ease;
+}
+
+.lx-menu-item:hover {
+  background: #f1f5f9;
+  color: #0f1e3d;
+}
+
+/* Avatar con iniciales: grafito */
+.lx-avatar {
+  background: #334155;
+}
+
+/* Boton del usuario: la linea se pone azul marino al pasar el mouse o abrir el menu */
+.lx-nav-user {
+  transition: border-color 0.15s ease;
+}
+
+.lx-nav-user:hover,
+.lx-nav-user-open {
+  border-bottom-color: var(--lx-navy-top);
+}
+
+/* Flecha: gira al abrir el menu */
+.lx-nav-chevron {
+  transition: transform 0.25s ease;
+}
+
+.lx-nav-chevron-open {
+  transform: rotate(180deg);
+}
+
+/* Menu desplegable: aparece con fade + leve escala desde arriba a la derecha */
+.lx-user-menu {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top right;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s linear 0.18s;
+}
+
+.lx-user-menu-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-user-menu,
+  .lx-nav-chevron,
+  .lx-page-title {
+    transition: none !important;
+    animation: none !important;
+  }
+}

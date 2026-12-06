@@ -19,6 +19,10 @@ export const authRoutes: Routes = [
                 component: RegisterPageComponent
             },
             {
+                path: 'reset-password',
+                loadComponent: () => import('./pages/reset-password-page/reset-password-page.component').then(m => m.ResetPasswordPageComponent)
+            },
+            {
                 path: '**',
                 redirectTo: 'login'
             }

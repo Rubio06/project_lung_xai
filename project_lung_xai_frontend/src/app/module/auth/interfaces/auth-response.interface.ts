@@ -14,7 +14,7 @@ export interface UserResponse {
     name: string;
     first_name: string;
     state: string;
-
+    photo_url: string;
     password_hash: string;
     name_role: string;
 }

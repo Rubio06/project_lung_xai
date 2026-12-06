@@ -1,26 +1,175 @@
-<!-- TOP NAVBAR -->
-<div class="navbar shadow-sm px-6 sticky top-0 z-30 gap-2 bg-[#f6f5fb]">
+<!-- TOP NAVBAR: gris azul + widgets subrayados en grafito -->
+<div class="lx-navbar navbar sticky top-0 z-30 gap-4 md:gap-6 px-4 sm:px-8 min-h-[76px]">
     <div class="flex-none lg:hidden">
-        <label for="lx-drawer" aria-label="abrir menú" class="btn btn-square btn-ghost">
+        <label for="lx-drawer" aria-label="abrir menú" class="btn btn-square btn-ghost text-[#0f1e3d] hover:bg-slate-300/50">
             <app-icons name="hamburges" [klass]="'h-6 w-6'" [strokeWidth]="2" />
         </label>
     </div>
-    <div class="flex-1 min-w-0">
-        <h1 class="font-bold text-lg sm:text-xl truncate">¡Bienvenido, Dr. Enoc
-            Rubio!</h1>
-        <p class="text-xs sm:text-sm text-gray-400 truncate">Aquí tienes un resumen general del sistema.</p>
+
+    <!-- Pagina actual: icono del modulo + titulo + ruta de navegacion -->
+    <div class="flex-1 min-w-0 flex items-center gap-4 lg:pl-4">
+        <span class="lx-page-icon hidden sm:flex shrink-0 w-11 h-11 rounded-xl items-center justify-center text-white">
+            <app-icons [name]="pageIcon()" klass="h-[22px] w-[22px]" [strokeWidth]="1.8" />
+        </span>
+        <div class="min-w-0">
+            <!-- Ruta de navegacion: arriba, pequena y en mayusculas -->
+            <nav aria-label="Ruta de navegación" class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                <app-icons name="dasboard" klass="h-3.5 w-3.5 shrink-0" [strokeWidth]="2" />
+                @for (crumb of breadcrumb(); track $index; let last = $last) {
+                    @if (crumb === 'LungXAI') {
+                        <span class="truncate text-[#334155]">Lung<span class="text-slate-500">XAI</span></span>
+                    } @else {
+                        <span class="truncate">{{ crumb }}</span>
+                    }
+                    @if (!last) {
+                        <span class="text-slate-300">/</span>
+                    }
+                }
+            </nav>
+            <!-- Titulo de la pagina -->
+            @for (title of [pageTitle()]; track title) {
+                <h1 class="lx-page-title text-[22px] font-bold tracking-tight text-[#0f1e3d] leading-tight truncate mt-0.5">{{ title }}</h1>
+            }
+        </div>
     </div>
-    <div class="flex-none flex items-center gap-1 sm:gap-2">
-        <button class="btn btn-ghost btn-circle">
-            <div class="indicator">
-                <app-icons name="bell" [klass]="'h-5 w-5 text-gray-500'" [strokeWidth]="1.8" />
-                <span class="badge badge-xs border-none indicator-item"></span>
-            </div>
+
+    <!-- Accion rapida -->
+    <a routerLink="/system/prediction/new"
+        class="lx-cta hidden md:inline-flex flex-none items-center gap-2 rounded-lg px-4 h-10 text-[13px] font-semibold text-white">
+        <app-icons name="plus" klass="h-4 w-4" [strokeWidth]="2.4" />
+        Nueva predicción
+    </a>
+
+    <!-- Fecha y hora -->
+    <div class="lx-underline hidden lg:flex flex-none items-center gap-2.5 text-[13px] font-medium text-[#0f1e3d]">
+        <app-icons name="calendar" klass="h-4 w-4 text-[#334155]" [strokeWidth]="1.9" />
+        {{ today }}
+        <span class="text-slate-400 mx-1">·</span>
+        <app-icons name="clock" klass="h-4 w-4 text-[#334155]" [strokeWidth]="1.9" />
+        <span class="tabular-nums">{{ time() }}</span>
+    </div>
+
+    <!-- Botones de icono -->
+    <div class="flex flex-none items-center gap-2">
+        <button type="button" (click)="toggleFullscreen()" class="lx-icon-btn hidden sm:flex"
+            [attr.aria-label]="fullscreen() ? 'Salir de pantalla completa' : 'Pantalla completa'"
+            [title]="fullscreen() ? 'Salir de pantalla completa' : 'Pantalla completa'">
+            <app-icons [name]="fullscreen() ? 'compress' : 'expand'" klass="h-[18px] w-[18px]" [strokeWidth]="1.9" />
         </button>
-        <div class="avatar placeholder">
-            <div class="bg-gray-200 text-gray-500 rounded-full w-9">
-                <app-icons name="user" [klass]="'h-4 w-4'" [strokeWidth]="2" />
+
+        <!-- Notificaciones -->
+        <div class="relative">
+            <button type="button" (click)="toggleNotif()" class="lx-icon-btn" [class.lx-icon-btn-on]="notifOpen()"
+                aria-label="Notificaciones" title="Notificaciones" [attr.aria-expanded]="notifOpen()" aria-haspopup="menu">
+                <app-icons name="bell" klass="h-[18px] w-[18px]" [strokeWidth]="1.9" />
+                @if (notifications().length) {
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#e6ebf2]"></span>
+                }
+            </button>
+
+            <div role="menu" class="lx-user-menu absolute right-0 top-full mt-2 w-72 rounded-xl bg-white shadow-lg shadow-slate-900/15 border border-slate-200 overflow-hidden"
+                [class.lx-user-menu-open]="notifOpen()" [attr.inert]="notifOpen() ? null : ''">
+                <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                    <p class="font-semibold text-sm text-[#0f1e3d]">Notificaciones</p>
+                    <span class="text-xs text-slate-400">{{ notifications().length }} nuevas</span>
+                </div>
+                @for (n of notifications(); track $index) {
+                    <div class="px-4 py-3 border-b border-slate-100 last:border-0">
+                        <p class="text-sm text-[#0f1e3d]">{{ n.title }}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">{{ n.time }}</p>
+                    </div>
+                } @empty {
+                    <div class="flex flex-col items-center gap-2 px-4 py-7 text-center">
+                        <span class="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
+                            <app-icons name="bell" klass="h-5 w-5" [strokeWidth]="1.8" />
+                        </span>
+                        <p class="text-sm font-medium text-[#0f1e3d]">Todo al día</p>
+                        <p class="text-xs text-slate-500">No tienes notificaciones nuevas.</p>
+                    </div>
+                }
             </div>
         </div>
     </div>
+
+    <!-- Usuario (click para abrir el menu) -->
+    @if (user()) {
+        <div class="relative flex-none pl-6 border-l border-slate-300/80">
+            <button type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu"
+                class="lx-underline lx-nav-user flex items-center gap-3.5 cursor-pointer"
+                [class.lx-nav-user-open]="menuOpen()">
+
+                <!-- Avatar: foto o iniciales, con punto de estado -->
+                <div class="relative shrink-0">
+                    @if (fotoUrl(); as photoUrl) {
+                        <img [src]="photoUrl" alt="Foto de perfil" class="w-9 h-9 rounded-full object-cover" />
+                    } @else {
+                        <div class="lx-avatar w-9 h-9 rounded-full flex items-center justify-center text-white text-[13px] font-semibold">
+                            {{ initials() }}
+                        </div>
+                    }
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#e6ebf2]"
+                        [class.bg-emerald-500]="online()" [class.bg-slate-400]="!online()"
+                        [title]="online() ? 'En línea' : 'Desconectado'"></span>
+                </div>
+
+                <div class="hidden sm:block text-left leading-tight min-w-0">
+                    <p class="font-semibold text-sm text-[#0f1e3d] truncate max-w-48">{{ fullName() }}</p>
+                    <p class="text-xs text-slate-500 truncate">{{ roleName() }}</p>
+                </div>
+
+                <span class="lx-nav-chevron inline-flex text-[#334155]" [class.lx-nav-chevron-open]="menuOpen()">
+                    <app-icons name="chevron-down" klass="h-4 w-4" [strokeWidth]="2.2" />
+                </span>
+            </button>
+
+            <!-- Menu desplegable -->
+            <div role="menu" class="lx-user-menu absolute right-0 top-full mt-2 w-64 rounded-xl bg-white shadow-lg shadow-slate-900/15 border border-slate-200 overflow-hidden"
+                [class.lx-user-menu-open]="menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+
+                <!-- Tarjeta del usuario -->
+                <div class="flex items-center gap-3 px-4 py-4 bg-[#e6ebf2]/60 border-b border-slate-100">
+                    @if (fotoUrl(); as photoUrl) {
+                        <img [src]="photoUrl" alt="" class="w-11 h-11 rounded-full object-cover" />
+                    } @else {
+                        <div class="lx-avatar w-11 h-11 rounded-full flex items-center justify-center text-white text-sm font-semibold shrink-0">
+                            {{ initials() }}
+                        </div>
+                    }
+                    <div class="min-w-0">
+                        <p class="font-semibold text-sm text-[#0f1e3d] truncate">{{ fullName() }}</p>
+                        <p class="text-xs text-slate-500 truncate">{{ roleName() }}</p>
+                        <p class="flex items-center gap-1.5 text-[11px] mt-1"
+                            [class.text-emerald-600]="online()" [class.text-slate-400]="!online()">
+                            <span class="w-1.5 h-1.5 rounded-full" [class.bg-emerald-500]="online()" [class.bg-slate-400]="!online()"></span>
+                            {{ online() ? 'En línea' : 'Desconectado' }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Accesos -->
+                <div class="p-1.5">
+                    <a role="menuitem" routerLink="/system/dashboard" (click)="closeMenus()" class="lx-menu-item">
+                        <app-icons name="dasboard" klass="h-4 w-4" [strokeWidth]="1.8" />
+                        Inicio
+                    </a>
+                    <a role="menuitem" routerLink="/system/prediction/new" (click)="closeMenus()" class="lx-menu-item">
+                        <app-icons name="prediction" klass="h-4 w-4" [strokeWidth]="1.8" />
+                        Nueva predicción
+                    </a>
+                    <a role="menuitem" routerLink="/system/history" (click)="closeMenus()" class="lx-menu-item">
+                        <app-icons name="historic" klass="h-4 w-4" [strokeWidth]="1.8" />
+                        Historial
+                    </a>
+                </div>
+
+                <div class="p-1.5 border-t border-slate-100">
+                    <button type="button" role="menuitem" (click)="confirmLogout()"
+                        class="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-600 cursor-pointer transition-colors hover:bg-red-50">
+                        <app-icons name="logout" klass="h-4 w-4" [strokeWidth]="1.8" />
+                        Cerrar sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
 </div>

@@ -5,6 +5,23 @@
     themes: light --default;
 }
 
+/* Colores del sistema (azul marino medico + grafito) para los componentes de daisyUI:
+   btn-primary, checkbox-primary, text-primary, etc. */
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+    --color-primary: #14284f;
+    --color-primary-content: #ffffff;
+    --color-secondary: #475569;
+    --color-secondary-content: #ffffff;
+    --color-accent: #94a3b8;
+    --color-accent-content: #0f1e3d;
+    --color-base-100: #ffffff;
+    --color-base-200: #f4f7fb;
+    --color-base-300: #e2e8f0;
+    --color-base-content: #0f1e3d;
+}
+
 .slide-in-right {
     animation: slideInRight 0.3s ease-out;
 }
@@ -38,33 +55,120 @@
 }
 
 :root {
-    --lx-violet-header: #44368e; /* franja del logo (arriba) */
-    --lx-violet-body: #383674; /* resto del sidebar (perfil, menú, footer) */
-    --lx-accent: #05010c3a; /* ítem activo, badges, iconos destacados */
+    /* Paleta del sidebar: azul marino medico + acento gris claro */
+    --lx-navy-top: #14284f;      /* arriba (logo) */
+    --lx-navy-mid: #0f1e3d;      /* centro (menu) */
+    --lx-navy-bottom: #0b1630;   /* abajo (cerrar sesion) */
+    --lx-accent: #cbd5e1;        /* gris claro: barra activa, puntos */
+    --lx-accent-strong: #475569; /* grafito: caja del icono activo */
+    --lx-accent-deep: #1e293b;
 }
 
-.sidebar-header {
-    background: var(--lx-violet-header);
+/* ===== SIDEBAR ===== */
+
+/* Un solo degradado para todo el sidebar */
+.sidebar-gradient {
+    background: linear-gradient(180deg, var(--lx-navy-top) 0%, var(--lx-navy-mid) 45%, var(--lx-navy-bottom) 100%);
 }
 
+/* Las secciones son transparentes para que se vea el degradado continuo */
+.sidebar-header,
 .sidebar-body {
-    background: var(--lx-violet-body);
+    background: transparent;
 }
 
-.lx-active {
-    background: var(--lx-accent);
-    box-shadow: 0 4px 14px rgba(62, 27, 122, 0.45);
+/* Ancho del sidebar (se anima al colapsar) */
+.lx-sidebar {
+    width: 18rem;
+    transition: width 0.3s ease;
 }
 
+/* Opcion del menu */
 .lx-item {
+    position: relative;
     transition:
         background 0.15s ease,
-        padding-left 0.15s ease;
+        color 0.15s ease;
 }
 
 .lx-item:not(.lx-active):hover {
     background: rgba(255, 255, 255, 0.06);
-    padding-left: 1.15rem;
+    color: #fff;
+}
+
+/* Opcion activa: fondo gris claro suave + barra lateral */
+.lx-active {
+    background: rgba(203, 213, 225, 0.12);
+    color: #fff !important;
+    box-shadow: inset 0 0 0 1px rgba(203, 213, 225, 0.15);
+}
+
+.lx-active::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--lx-accent);
+    box-shadow: 0 0 8px rgba(203, 213, 225, 0.6);
+}
+
+/* Caja del icono de cada modulo */
+.lx-icon-box {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 0.6rem;
+    background: rgba(255, 255, 255, 0.06);
+    transition:
+        background 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.lx-item:hover .lx-icon-box {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.lx-active .lx-icon-box {
+    background: linear-gradient(135deg, var(--lx-accent-strong), var(--lx-accent-deep));
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.4);
+}
+
+/* Cerrar sesion: tono rojo al pasar el mouse */
+.lx-logout:hover {
+    background: rgba(248, 113, 113, 0.12) !important;
+    color: #fecaca !important;
+}
+
+.lx-logout:hover .lx-icon-box {
+    background: rgba(248, 113, 113, 0.2);
+}
+
+/* Padre de la pagina actual (ej. Prediccion cuando estas en Nueva Prediccion) */
+.lx-branch-active {
+    color: #fff;
+}
+
+.lx-branch-active .lx-icon-box {
+    background: rgba(203, 213, 225, 0.22);
+}
+
+/* Punto de los submenus */
+.lx-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: rgba(203, 213, 225, 0.4);
+}
+
+.lx-active .lx-dot {
+    background: #cbd5e1;
+    box-shadow: 0 0 0 3px rgba(203, 213, 225, 0.2);
 }
 
 .lx-divider-label {
@@ -75,13 +179,183 @@
     box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
 }
 
+/* --- Animaciones del menu --- */
+
+/* Grupos: aparecen uno tras otro al cargar el menu */
+.lx-menu-group {
+    animation: lxFadeUp 0.35s ease-out both;
+}
+
+@keyframes lxFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Submenu: se despliega / repliega animando la altura (truco grid 0fr -> 1fr) */
+.lx-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows 0.3s ease,
+        opacity 0.25s ease;
+}
+
+.lx-collapse-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.lx-collapse-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Opciones del submenu: entran deslizandose, una tras otra */
+.lx-collapse ul > * {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+.lx-collapse-open ul > * {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.lx-collapse-open ul > *:nth-child(1) { transition-delay: 60ms; }
+.lx-collapse-open ul > *:nth-child(2) { transition-delay: 110ms; }
+.lx-collapse-open ul > *:nth-child(3) { transition-delay: 160ms; }
+.lx-collapse-open ul > *:nth-child(4) { transition-delay: 210ms; }
+.lx-collapse-open ul > *:nth-child(n + 5) { transition-delay: 260ms; }
+
+/* Flecha del submenu */
+.lx-chevron {
+    transition: transform 0.3s ease;
+}
+
+.lx-chevron-open {
+    transform: rotate(180deg);
+}
+
+/* Boton redondo sobre el borde sidebar / contenido, a la altura del navbar.
+   Se mueve junto con el ancho del sidebar (18rem abierto, 5rem colapsado). */
+.lx-edge-toggle {
+    position: fixed;
+    top: 22px; /* centrado en el navbar (72px de alto) */
+    left: calc(18rem - 14px);
+    z-index: 50;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    /* Azul marino como el sidebar, con borde gris claro para que se distinga */
+    background: var(--lx-navy-top);
+    color: #cbd5e1;
+    border: 1.5px solid rgba(203, 213, 225, 0.55);
+    box-shadow:
+        0 0 0 3px #e6ebf2,              /* aro del color del navbar: lo "despega" del borde */
+        0 3px 10px rgba(15, 30, 61, 0.35);
+    cursor: pointer;
+    transition:
+        left 0.3s ease,
+        background 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
+}
+
+.lx-edge-toggle:hover {
+    background: var(--lx-accent-strong);
+    border-color: var(--lx-accent-strong);
+    color: #ffffff;
+    box-shadow:
+        0 0 0 3px #e6ebf2,
+        0 4px 14px rgba(15, 23, 42, 0.55);
+    transform: scale(1.08);
+}
+
+.lx-edge-toggle-collapsed {
+    left: calc(5rem - 14px);
+}
+
+/* Flechita de colapsar el sidebar: gira al colapsar */
+.lx-toggle-icon {
+    transition: transform 0.3s ease;
+}
+
+.lx-toggle-icon-collapsed {
+    transform: rotate(180deg);
+}
+
+/* --- Sidebar colapsado (solo iconos), solo en pantallas grandes --- */
+@media (min-width: 1024px) {
+    .lx-sidebar.lx-collapsed {
+        width: 5rem;
+    }
+
+    /* Se ocultan textos, titulos de grupo, flechas de submenu y submenus */
+    .lx-collapsed .lx-label,
+    .lx-collapsed .lx-group-title,
+    .lx-collapsed .lx-chevron,
+    .lx-collapsed .lx-collapse {
+        display: none;
+    }
+
+    /* Una linea separa los grupos */
+    .lx-collapsed .lx-group-sep {
+        display: block;
+    }
+
+    /* Iconos centrados */
+    .lx-collapsed .lx-item {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    /* Cabecera: logo arriba y flechita debajo */
+    .lx-collapsed .lx-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1.25rem 0.5rem;
+    }
+
+    .lx-collapsed .lx-logo {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
+
+/* Respeta a quien desactiva animaciones en su sistema */
+@media (prefers-reduced-motion: reduce) {
+    .lx-sidebar,
+    .lx-menu-group,
+    .lx-collapse,
+    .lx-collapse ul > *,
+    .lx-chevron,
+    .lx-toggle-icon,
+    .lx-edge-toggle {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
 /* ESTILOS ALERT  */
 
 .swal-popup-custom {
     border-radius: 1rem !important;
-    background: #e9e4fa !important;
+    background: #eef4fb !important;
     padding: 1.5rem !important;
-    box-shadow: 0 20px 40px -12px rgba(124, 58, 237, 0.25) !important;
+    box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.25) !important;
 }
 
 .swal-title-custom {

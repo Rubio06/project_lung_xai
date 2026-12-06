@@ -1,10 +1,11 @@
-<div class="flex items-center gap-6 px-5 py-10 border-b border-white/10 sidebar-header">
+<div class="lx-header flex items-center gap-4 px-5 py-6 border-b border-white/10 sidebar-header">
 
-    <div class="w-18 h-18 rounded-2xl bg-white/10 flex items-center justify-center shrink-0">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="lung-icon">
+    <!-- Logo: el SVG ya trae su circulo, no necesita caja extra -->
+    <div class="lx-logo w-11 h-11 shrink-0 rounded-full ring-2 ring-slate-300/25 ring-offset-2 ring-offset-[#14284f] shadow-lg shadow-black/30">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="lung-icon block w-full h-full">
             <!-- Fondo circular -->
-            <circle cx="256" cy="256" r="256" fill="#3B238B" />
-            <circle cx="256" cy="256" r="216" fill="#5A3DB8" />
+            <circle cx="256" cy="256" r="256" fill="#0c3b6e" />
+            <circle cx="256" cy="256" r="216" fill="#1d6fc4" />
 
             <!-- Pulmones y Tráquea -->
             <g>
@@ -17,20 +18,25 @@
                 <path
                     d="M228,125 C210,120 185,130 160,165 C128,210 102,285 102,342 C102,375 120,402 152,402 C182,402 212,382 232,352 C242,337 248,312 248,272 C248,220 236,182 228,145 Z"
                     fill="#FFFFFF" />
-                <path d="M162,260 C185,275 210,270 226,242" fill="none" stroke="#5A3DB8" stroke-width="10"
+                <path d="M162,260 C185,275 210,270 226,242" fill="none" stroke="#1d6fc4" stroke-width="10"
                     stroke-linecap="round" />
 
                 <!-- Pulmón Derecho -->
                 <path
                     d="M284,125 C302,120 327,130 352,165 C384,210 410,285 410,342 C410,375 392,402 360,402 C330,402 300,382 280,352 C270,337 264,312 264,272 C264,220 276,182 284,145 Z"
                     fill="#FFFFFF" />
-                <path d="M350,260 C327,275 302,270 286,242" fill="none" stroke="#5A3DB8" stroke-width="10"
+                <path d="M350,260 C327,275 302,270 286,242" fill="none" stroke="#1d6fc4" stroke-width="10"
                     stroke-linecap="round" />
             </g>
         </svg>
     </div>
-    <div>
-        <p class="font-bold text-2xl leading-tight mb-1">LungXAI</p>
-        <p class="text-sm text-violet-200/70">Sistema Inteligente</p>
+
+    <div class="lx-label flex-1 min-w-0 flex flex-col gap-1">
+        <p class="text-[20px] font-extrabold leading-none tracking-tight">
+            Lung<span class="text-slate-400">XAI</span>
+        </p>
+        <p class="text-[10.5px] font-semibold uppercase tracking-[0.16em] leading-none text-slate-400">
+            Sistema Inteligente
+        </p>
     </div>
 </div>

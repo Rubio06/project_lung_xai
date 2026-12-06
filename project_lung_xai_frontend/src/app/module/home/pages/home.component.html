@@ -2,36 +2,55 @@
 @if (loadingService.isLoading()) {
     <app-global-loader [selectLoader]="'loader-login'"/>
 }
-<div class="drawer lg:drawer-open bg-[#f6f5fb]">
+<div class="drawer lg:drawer-open bg-[#f4f7fb]">
     <input id="lx-drawer" type="checkbox" class="drawer-toggle" />
 
     <!-- MAIN CONTENT -->
-    <div class="drawer-content flex flex-col min-h-screen bg-[#f6f5fb]">
-        <app-nav-bar />
+    <div class="drawer-content flex flex-col min-h-screen bg-[#f4f7fb]">
+        <app-nav-bar [routes]="items()" />
 
-        <main class="flex-1 overflow-y-auto px-3 py-4 bg-[#f6f5fb]">
+        <main class="flex-1 overflow-y-auto px-3 py-4 bg-[#f4f7fb]">
             <router-outlet />
         </main>
     </div>
     <!-- SIDEBAR -->
     <div class="drawer-side z-40">
         <label for="lx-drawer" aria-label="cerrar menú" class="drawer-overlay"></label>
-        <aside class="w-72 min-h-full sidebar-gradient text-white flex flex-col">
+        <aside class="lx-sidebar min-h-full sidebar-gradient text-white flex flex-col overflow-x-hidden"
+            [class.lx-collapsed]="sidebar.collapsed()">
 
             <app-header-sidebar  />
 
-            <app-subtitle-sidebar [user]="authService.user()"/>
+            <nav class="flex-1 overflow-y-auto overflow-x-hidden px-3 py-5 flex flex-col gap-5">
+                @for (group of menuGroups(); track group.label; let g = $index) {
+                    <section class="lx-menu-group" [style.animation-delay.ms]="g * 70">
+                        <p class="lx-group-title lx-divider-label flex items-center gap-2 text-[11px] font-semibold uppercase text-slate-400/80 px-3 mb-2">
+                            {{ group.label }}
+                            <span class="flex-1 h-px bg-white/10"></span>
+                        </p>
+                        <!-- En modo colapsado, el titulo del grupo se cambia por una linea -->
+                        <span class="lx-group-sep hidden h-px mx-2 mb-2 bg-white/10"></span>
 
-            <nav class="flex-1 overflow-y-auto px-3 py-4 sidebar-body">
-                <p class="lx-divider-label text-[11px] font-bold text-violet-200 px-3 mb-6">MENÚ PRINCIPAL</p>
-
-                <ul class="menu p-4 gap-0 text-sm w-full mx-auto flex flex-col flex-nowrap max-h-112.5 overflow-y-auto">
-                    @for (item of items(); track item.cod_route) {
-                        <app-sidebarmenu [items]="item" [level]="0" />
-                    }
-                </ul>
+                        <ul class="flex flex-col gap-1">
+                            @for (item of group.items; track item.cod_route) {
+                                <app-sidebarmenu [items]="item" [level]="0" />
+                            }
+                        </ul>
+                    </section>
+                }
             </nav>
-            <app-logout />
         </aside>
     </div>
 </div>
+
+<!-- Boton para colapsar / expandir el sidebar: flota sobre el borde entre el sidebar y el contenido
+     (solo en pantallas grandes; en celular se usa el boton del navbar) -->
+<button type="button" (click)="sidebar.toggle()"
+    class="lx-edge-toggle hidden lg:flex items-center justify-center"
+    [class.lx-edge-toggle-collapsed]="sidebar.collapsed()"
+    [attr.aria-label]="sidebar.collapsed() ? 'Expandir menú' : 'Colapsar menú'"
+    [title]="sidebar.collapsed() ? 'Expandir menú' : 'Colapsar menú'">
+    <span class="lx-toggle-icon inline-flex" [class.lx-toggle-icon-collapsed]="sidebar.collapsed()">
+        <app-icons name="chevron-left" klass="h-3.5 w-3.5" [strokeWidth]="2.5" />
+    </span>
+</button>

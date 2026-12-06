@@ -1,5 +1,4 @@
-import { Component, input } from '@angular/core';
-import { UserResponse } from '../../../auth/interfaces/auth-response.interface';
+import { Component } from '@angular/core';
 
 @Component({
     selector: 'app-header-sidebar',
@@ -7,6 +6,4 @@ import { UserResponse } from '../../../auth/interfaces/auth-response.interface';
     templateUrl: './header-sidebar.component.html',
     styleUrl: './header-sidebar.component.css',
 })
-export class HeaderSidebarComponent {
-
-}
+export class HeaderSidebarComponent {}
