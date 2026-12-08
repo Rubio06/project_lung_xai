@@ -36,6 +36,10 @@ export class ResetPasswordPageComponent implements OnInit {
     isSuccess = signal<boolean>(false);
     showPassword = signal<boolean>(false);
 
+    /** Estado del enlace: se comprueba al abrir la pagina */
+    linkState = signal<'checking' | 'valid' | 'invalid'>('checking');
+    linkError = signal<string>('');
+
     resetForm = this.fb.group(
         {
             password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH), Validators.maxLength(PASSWORD_MAX_LENGTH), strongPasswordValidator]],
@@ -46,13 +50,27 @@ export class ResetPasswordPageComponent implements OnInit {
 
     ngOnInit(): void {
         const queryToken = this.route.snapshot.queryParamMap.get('token');
-        if (queryToken) {
-            this.token.set(queryToken);
-        } else {
-            this.repeatMethodUtils.showWarning(
-                'El enlace de recuperación es inválido o no contiene un token.'
-            );
+        if (!queryToken) {
+            this.linkError.set('El enlace de recuperación está incompleto. Ábrelo de nuevo desde el correo o solicita uno nuevo.');
+            this.linkState.set('invalid');
+            return;
         }
+        this.token.set(queryToken);
+
+        // Si ya se uso o expiro, se avisa de entrada en lugar de mostrar el formulario
+        if (typeof window === 'undefined') return; // en el servidor (SSR) no se comprueba
+        this.authService.validateResetToken(queryToken).subscribe({
+            next: () => this.linkState.set('valid'),
+            error: (err: HttpErrorResponse) => {
+                if (err.status === 400) {
+                    this.linkError.set(err.error?.message || 'Este enlace ya no es válido. Solicita uno nuevo.');
+                    this.linkState.set('invalid');
+                } else {
+                    // Sin conexion u otro error: se deja intentar; el envio vuelve a validar
+                    this.linkState.set('valid');
+                }
+            },
+        });
     }
 
     public onSubmit(): void {
@@ -91,7 +109,13 @@ export class ResetPasswordPageComponent implements OnInit {
             error: (err: HttpErrorResponse) => {
                 this.isLoading.set(false);
                 const message = err.error?.message || 'Error al actualizar la contraseña. El enlace puede haber expirado.';
-                this.repeatMethodUtils.showDanger(message);
+                // success 2: el enlace dejo de servir (usado, expirado o anulado)
+                if (err.error?.success === 2) {
+                    this.linkError.set(message);
+                    this.linkState.set('invalid');
+                    return;
+                }
+                this.repeatMethodUtils.showWarning(message);
             },
         });
     }

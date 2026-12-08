@@ -80,6 +80,14 @@ export class AuthService {
         );
     }
 
+    /** Comprueba al abrir la pagina si el enlace sigue sirviendo (no se uso, no expiro) */
+    public validateResetToken(token: string): Observable<{ success: number; message: string }> {
+        return this.http.post<{ success: number; message: string }>(
+            `${this.env}system/auth/reset-password/validate`,
+            { token }
+        );
+    }
+
     public resetPassword(token: string, newPassword: string): Observable<{ success: number; message: string; data?: any }> {
         return this.http.post<{ success: number; message: string; data?: any }>(
             `${this.env}system/auth/reset-password`,

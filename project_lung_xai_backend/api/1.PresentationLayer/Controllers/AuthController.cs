@@ -161,37 +161,15 @@ namespace _1.PresentationLayer.Controllers
                 return BadRequest(new ApiResponse<object>(3, policyError));
             }
 
-            var principal = _jwtBL.ValidatePasswordResetToken(request.token);
-            if (principal == null)
-            {
-                return BadRequest(
-                    new ApiResponse<object>(2, "El enlace de recuperacion es invalido o ha expirado. Por favor, solicita uno nuevo."));
-            }
+            var (linkUser, linkError) = await CheckResetLinkAsync(request.token, audit: true);
+            if (linkUser == null)
+                return BadRequest(new ApiResponse<object>(2, linkError!));
 
-            var codUserClaim = principal.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(codUserClaim) || !int.TryParse(codUserClaim, out int codUser))
-            {
-                return BadRequest(
-                    new ApiResponse<object>(2, "Token de usuario invalido"));
-            }
-
-            // Enlace de un solo uso: lleva la version de sesion del momento en que se envio.
-            // Al cambiar la contrasena (o si un administrador cierra sus sesiones) la version sube
-            // y el enlace deja de servir.
-            var linkUser = await _uniqueUserBL.GetByIdAsync(codUser);
-            if (linkUser == null || linkUser.state != UserStates.Activo ||
-                principal.FindFirstValue(SessionClaims.Version) != linkUser.session_version.ToString())
-            {
-                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.PasswordRestablecida, false,
-                    "UNIQUE_USER", codUser.ToString(), "Enlace ya usado o anulado", actorId: codUser);
-                return BadRequest(new ApiResponse<object>(2,
-                    "Este enlace ya fue usado o dejó de ser válido. Solicita uno nuevo."));
-            }
-
+            var codUser = linkUser.cod_user;
             var success = await _uniqueUserBL.ResetPasswordAsync(codUser, request.newPassword);
             await _audit.LogAsync(AuditCategories.Acceso, AuditActions.PasswordRestablecida, success,
                 "UNIQUE_USER", codUser.ToString(), success ? "Contraseña cambiada con el enlace" : "No se pudo actualizar",
-                actorId: codUser);
+                actorId: codUser, actorUsername: linkUser.username);
             if (!success)
             {
                 return StatusCode(500,
@@ -201,6 +179,48 @@ namespace _1.PresentationLayer.Controllers
             return Ok(new ApiResponse<object>(
                 1,
                 "Tu contrasenia ha sido actualizada con exito. Ya puedes iniciar sesion con tu nueva contrasenia."));
+        }
+
+        /// <summary>
+        /// La pagina de restablecer lo llama al abrirse: si el enlace ya se uso, expiro o fue anulado,
+        /// muestra el aviso en lugar del formulario. No cambia nada.
+        /// </summary>
+        [AllowAnonymous]
+        [EnableRateLimiting(RateLimits.Auth)]
+        [HttpPost("reset-password/validate")]
+        public async Task<IActionResult> ValidateResetLink([FromBody] ResetPasswordDto request)
+        {
+            var (linkUser, linkError) = await CheckResetLinkAsync(request.token, audit: false);
+            return linkUser == null
+                ? BadRequest(new ApiResponse<object>(2, linkError!))
+                : Ok(new ApiResponse<object>(1, "Enlace válido."));
+        }
+
+        /// <summary>
+        /// Comprueba el enlace de recuperacion: firma, caducidad (30 min) y que no se haya usado.
+        /// Es de un solo uso porque lleva la version de sesion del momento en que se envio: al cambiar
+        /// la contrasena (o si un administrador cierra sus sesiones) la version sube y deja de servir.
+        /// </summary>
+        private async Task<(AuthEntities? user, string? error)> CheckResetLinkAsync(string? token, bool audit)
+        {
+            const string expired = "El enlace de recuperación no es válido o ya expiró (dura 30 minutos). Solicita uno nuevo.";
+            const string used = "Este enlace ya fue usado o dejó de ser válido. Solicita uno nuevo.";
+
+            var principal = string.IsNullOrWhiteSpace(token) ? null : _jwtBL.ValidatePasswordResetToken(token);
+            if (principal == null || !int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var codUser))
+                return (null, expired);
+
+            var user = await _uniqueUserBL.GetByIdAsync(codUser);
+            if (user == null || user.state != UserStates.Activo ||
+                principal.FindFirstValue(SessionClaims.Version) != user.session_version.ToString())
+            {
+                if (audit)
+                    await _audit.LogAsync(AuditCategories.Acceso, AuditActions.PasswordRestablecida, false,
+                        "UNIQUE_USER", codUser.ToString(), "Enlace ya usado o anulado",
+                        actorId: codUser, actorUsername: user?.username);
+                return (null, used);
+            }
+            return (user, null);
         }
 
         /// <summary>Segundo paso del login con MFA: devuelve la sesion si el codigo es correcto.</summary>
