@@ -17,4 +17,6 @@ export interface UserResponse {
     photo_url: string;
     password_hash: string;
     name_role: string;
+    /** La contrasena la puso un administrador: debe cambiarla antes de usar el sistema */
+    must_change_password?: boolean;
 }

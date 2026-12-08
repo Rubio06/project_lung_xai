@@ -46,6 +46,7 @@ namespace _3.DataLayer.Repositories
                     last_login = reader["last_login"] == DBNull.Value ? null : Convert.ToDateTime(reader["last_login"]),
                     lockout_until = reader["lockout_until"] == DBNull.Value ? null : Convert.ToDateTime(reader["lockout_until"]),
                     is_locked = Convert.ToBoolean(reader["is_locked"]),
+                    must_change_password = Convert.ToBoolean(reader["must_change_password"]),
                 });
             }
 

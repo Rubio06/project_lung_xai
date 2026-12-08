@@ -48,6 +48,7 @@ namespace _3.DataLayer.Repositories
                             lockout_until = reader["lockout_until"] == DBNull.Value ? null : Convert.ToDateTime(reader["lockout_until"]),
                             is_locked = Convert.ToBoolean(reader["is_locked"]),
                             lock_seconds_left = Convert.ToInt32(reader["lock_seconds_left"]),
+                            must_change_password = Convert.ToBoolean(reader["must_change_password"]),
                         };
                     }
                 }
@@ -85,6 +86,7 @@ namespace _3.DataLayer.Repositories
                             lockout_until = reader["lockout_until"] == DBNull.Value ? null : Convert.ToDateTime(reader["lockout_until"]),
                             is_locked = Convert.ToBoolean(reader["is_locked"]),
                             lock_seconds_left = Convert.ToInt32(reader["lock_seconds_left"]),
+                            must_change_password = Convert.ToBoolean(reader["must_change_password"]),
                         };
                     }
                 }
@@ -97,7 +99,7 @@ namespace _3.DataLayer.Repositories
             using (var cn = new SqlConnection(_connectionString))
             {
                 await cn.OpenAsync();
-                const string query = "UPDATE [dbo].[UNIQUE_USER] SET password_hash = @password_hash, session_version = session_version + 1, failed_attempts = 0, lockout_until = NULL WHERE cod_user = @cod_user";
+                const string query = "UPDATE [dbo].[UNIQUE_USER] SET password_hash = @password_hash, session_version = session_version + 1, failed_attempts = 0, lockout_until = NULL, must_change_password = 0 WHERE cod_user = @cod_user";
                 using var command = new SqlCommand(query, cn);
                 command.Parameters.Add("@password_hash", SqlDbType.VarChar, 255).Value = password_hash;
                 command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;

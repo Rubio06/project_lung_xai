@@ -14,7 +14,7 @@ namespace _2.BusinessLayer.Services
         private static readonly HashSet<string> Actions = new()
         {
             AuditActions.LoginOk, AuditActions.LoginFallido, AuditActions.Logout,
-            AuditActions.RecuperacionSolicitada, AuditActions.PasswordRestablecida, AuditActions.AccesoDenegado,
+            AuditActions.RecuperacionSolicitada, AuditActions.PasswordRestablecida, AuditActions.PasswordCambiada, AuditActions.AccesoDenegado,
             AuditActions.UsuarioCreado, AuditActions.UsuarioEditado, AuditActions.UsuarioActivado,
             AuditActions.UsuarioDesactivado, AuditActions.EnlacePasswordEnviado, AuditActions.SesionesCerradas,
             AuditActions.CuentaBloqueada, AuditActions.UsuarioDesbloqueado, AuditActions.PermisosActualizados,

@@ -45,6 +45,7 @@ export const AUDIT_ACTIONS: { value: string; label: string; category: AuditCateg
     { value: 'LOGOUT', label: 'Cierre de sesión', category: 'ACCESO' },
     { value: 'RECUPERACION_SOLICITADA', label: 'Recuperación de contraseña', category: 'ACCESO' },
     { value: 'PASSWORD_RESTABLECIDA', label: 'Contraseña restablecida', category: 'ACCESO' },
+    { value: 'PASSWORD_CAMBIADA', label: 'Contraseña cambiada', category: 'ACCESO' },
     { value: 'ACCESO_DENEGADO', label: 'Acceso denegado', category: 'ACCESO' },
     { value: 'CUENTA_BLOQUEADA', label: 'Cuenta bloqueada', category: 'ACCESO' },
     { value: 'USUARIO_CREADO', label: 'Usuario creado', category: 'USUARIOS' },

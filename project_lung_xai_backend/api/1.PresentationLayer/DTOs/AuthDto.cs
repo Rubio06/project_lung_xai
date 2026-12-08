@@ -16,4 +16,14 @@
         public string? token { get; set; }
         public string? newPassword { get; set; }
     }
+
+    /// <summary>Cambio de contrasena del propio usuario (POST /system/auth/change-password).</summary>
+    public class ChangePasswordDto
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "La contraseña actual es obligatoria.")]
+        public string? currentPassword { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "La nueva contraseña es obligatoria.")]
+        public string? newPassword { get; set; }
+    }
 }

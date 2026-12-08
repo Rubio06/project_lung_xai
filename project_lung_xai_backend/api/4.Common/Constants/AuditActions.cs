@@ -17,6 +17,7 @@ namespace _4.Common.Constants
         public const string Logout = "LOGOUT";
         public const string RecuperacionSolicitada = "RECUPERACION_SOLICITADA";
         public const string PasswordRestablecida = "PASSWORD_RESTABLECIDA";
+        public const string PasswordCambiada = "PASSWORD_CAMBIADA";
         public const string AccesoDenegado = "ACCESO_DENEGADO";
         public const string CuentaBloqueada = "CUENTA_BLOQUEADA";
 

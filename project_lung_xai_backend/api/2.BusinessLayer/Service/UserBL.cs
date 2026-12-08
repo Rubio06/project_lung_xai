@@ -59,7 +59,7 @@ namespace _2.BusinessLayer.Services
                 throw new BusinessException("El usuario debe tener entre 4 y 50 caracteres: letras, números, punto, guion o guion bajo.");
 
             ValidatePersonalData(user.name, user.first_name, user.email);
-            ValidatePassword(password);
+            PasswordPolicy.Validate(password);
 
             // La contrasena nunca se guarda en texto plano
             user.password_hash = BCrypt.Net.BCrypt.HashPassword(password);
@@ -222,18 +222,6 @@ namespace _2.BusinessLayer.Services
         }
 
         /// <summary>Minimo 8 caracteres con mayuscula, minuscula y numero. BCrypt solo usa 72 bytes.</summary>
-        private static void ValidatePassword(string? password)
-        {
-            if (string.IsNullOrEmpty(password) || password.Length < 8)
-                throw new BusinessException("La contraseña debe tener al menos 8 caracteres.");
-
-            if (System.Text.Encoding.UTF8.GetByteCount(password) > 72)
-                throw new BusinessException("La contraseña es demasiado larga (máximo 72 caracteres).");
-
-            if (!password.Any(char.IsUpper) || !password.Any(char.IsLower) || !password.Any(char.IsDigit))
-                throw new BusinessException("La contraseña debe incluir al menos una mayúscula, una minúscula y un número.");
-        }
-
         /// <summary>Convierte los codigos de los SP en excepciones de negocio.</summary>
         private static void ThrowIfError(int result)
         {

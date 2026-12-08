@@ -22,6 +22,15 @@ DotNetEnv.Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Contrasena temporal: marca que pone OnTokenValidated y rutas que se permiten hasta cambiarla
+const string MustChangePasswordKey = "must_change_password";
+var PathsAllowedWithTemporaryPassword = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+{
+    "/system/auth/check-status",
+    "/system/auth/change-password",
+    "/system/auth/logout",
+};
+
 // Add services to the container.
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
@@ -116,6 +125,8 @@ builder.Services.AddAuthentication(options =>
                 else if (user.session_version != tokenVersion) reason = "Sesión cerrada por un administrador o por cambio de contraseña";
                 else if (principal.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value != user.cod_role.ToString())
                     reason = "El rol del usuario cambió";
+                else if (user.must_change_password)
+                    context.HttpContext.Items[MustChangePasswordKey] = true; // ver middleware mas abajo
             }
 
             if (reason != null)
@@ -229,6 +240,21 @@ app.UseHttpsRedirection();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Contrasena temporal (puesta por un administrador): hasta cambiarla, la API solo permite
+// verificar la sesion, cambiar la contrasena y cerrar sesion. El resto responde 403.
+app.Use(async (context, next) =>
+{
+    if (context.Items.ContainsKey(MustChangePasswordKey) &&
+        !PathsAllowedWithTemporaryPassword.Contains(context.Request.Path.Value ?? ""))
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await context.Response.WriteAsJsonAsync(
+            new ApiResponse<object>(4, "Debes cambiar tu contraseña antes de continuar."));
+        return;
+    }
+    await next();
+});
 
 app.MapControllers();
 

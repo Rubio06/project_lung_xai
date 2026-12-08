@@ -156,6 +156,13 @@
                                     Bloqueado
                                 </span>
                             }
+                            @if (user.must_change_password) {
+                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700"
+                                    title="Deberá cambiar la contraseña en su próximo ingreso">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5" /><path d="m10.7 12.3 9.8-9.8M17 6l3 3" /></svg>
+                                    Contraseña temporal
+                                </span>
+                            }
                             <span>{{ user.username }} · Registrado el {{ user.registration_date | date: 'dd/MM/yyyy' }}</span>
                         </div>
                         <div class="mt-1.5 flex items-center gap-1.5 text-[13px] text-slate-500">
@@ -248,6 +255,8 @@
                         </div>
                         @if (isInvalid('password')) {
                             <span class="text-xs text-error">Mínimo 8 caracteres, con mayúscula, minúscula y número.</span>
+                        } @else {
+                            <span class="text-xs text-slate-500">Es temporal: el usuario deberá cambiarla en su primer ingreso.</span>
                         }
                     </div>
 

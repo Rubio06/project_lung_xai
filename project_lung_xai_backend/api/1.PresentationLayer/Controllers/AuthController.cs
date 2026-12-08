@@ -1,6 +1,8 @@
 ﻿using _1.PresentationLayer.DTOs;
 using _2.BusinessLayer.Interface;
 using _2.BusinessLayer.Service;
+using _1.PresentationLayer.Filters;
+using _2.BusinessLayer.Services;
 using _3.DataLayer.Entities;
 using _4.Common.Constants;
 using _4.Common.Exceptions;
@@ -141,10 +143,11 @@ namespace _1.PresentationLayer.Controllers
                     new ApiResponse<object>(3, "El token y la nueva contrasenia son obligatorios"));
             }
 
-            if (request.newPassword.Length < 6)
+            // Misma politica que al crear usuarios: 8+ caracteres, mayuscula, minuscula y numero
+            var policyError = PasswordPolicy.GetError(request.newPassword);
+            if (policyError != null)
             {
-                return BadRequest(
-                    new ApiResponse<object>(3, "La contrasenia debe tener al menos 6 caracteres"));
+                return BadRequest(new ApiResponse<object>(3, policyError));
             }
 
             var principal = _jwtBL.ValidatePasswordResetToken(request.token);
@@ -174,6 +177,26 @@ namespace _1.PresentationLayer.Controllers
             return Ok(new ApiResponse<object>(
                 1,
                 "Tu contrasenia ha sido actualizada con exito. Ya puedes iniciar sesion con tu nueva contrasenia."));
+        }
+
+        /// <summary>
+        /// El usuario cambia su contrasena (obligatorio en el primer ingreso, o voluntario).
+        /// Devuelve un token nuevo: el anterior deja de valer porque cambia session_version.
+        /// </summary>
+        [Authorize]
+        [EnableRateLimiting(RateLimits.Auth)]
+        [TypeFilter(typeof(BusinessExceptionFilter))]
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto request)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var codUser))
+                return Unauthorized(new ApiResponse<object>(3, "Token invalido"));
+
+            var user = await _uniqueUserBL.ChangePasswordAsync(codUser, request.currentPassword!, request.newPassword!);
+            var token = _uniqueUserBL.GenerateToken(user);
+            user.password_hash = string.Empty;
+
+            return Ok(new ApiResponse<object>(1, "Contraseña actualizada correctamente.", new { token, user }));
         }
 
         /// <summary>

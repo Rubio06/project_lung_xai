@@ -18,6 +18,7 @@ namespace _3.DataLayer.Entities
         public DateTime? last_login { get; set; }
         public DateTime? lockout_until { get; set; }
         public bool is_locked { get; set; }
+        public bool must_change_password { get; set; }
     }
 
     /// <summary>Datos para crear o editar un usuario (ya validados y con la contrasena hasheada).</summary>

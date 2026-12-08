@@ -18,6 +18,11 @@ export const HomeGuard: CanMatchFn = async (route, segments) => {
         return false;
     }
 
+    // Contrasena temporal: primero tiene que cambiarla
+    if (authService.mustChangePassword()) {
+        return router.createUrlTree(['/change-password']);
+    }
+
 
     return true;
 };

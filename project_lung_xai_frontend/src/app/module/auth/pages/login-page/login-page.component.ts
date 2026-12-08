@@ -76,7 +76,8 @@ export class LoginPageComponent {
                 this.isLoading.set(false);
 
                 if (response.success === 1) {
-                    this.router.navigateByUrl('/system');
+                    // Contrasena temporal (la puso un administrador): primero debe cambiarla
+                    this.router.navigateByUrl(this.authService.mustChangePassword() ? '/change-password' : '/system');
                     return;
                 }
             },

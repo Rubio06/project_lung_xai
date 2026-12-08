@@ -112,8 +112,39 @@ namespace _2.BusinessLayer.Services
         // Minutos restantes redondeados hacia arriba, sin pasar del maximo configurado
         private int MinutesLeft(int seconds) => Math.Clamp((int)Math.Ceiling(seconds / 60.0), 1, _lockMinutes);
 
+        public async Task<AuthEntities> ChangePasswordAsync(int cod_user, string currentPassword, string newPassword)
+        {
+            var user = await _uniqueUserDL.GetByIdAsync(cod_user);
+            if (user == null || user.state != UserStates.Activo)
+                throw new BusinessException("El usuario no existe o está inactivo.");
+
+            var reason = user.must_change_password ? "Cambio obligatorio en el primer ingreso" : "Cambio voluntario";
+
+            if (!BCrypt.Net.BCrypt.Verify(currentPassword ?? "", user.password_hash))
+            {
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.PasswordCambiada, false,
+                    "UNIQUE_USER", cod_user.ToString(), $"{reason} · contraseña actual incorrecta");
+                throw new BusinessException("La contraseña actual no es correcta.");
+            }
+
+            PasswordPolicy.Validate(newPassword);
+
+            if (BCrypt.Net.BCrypt.Verify(newPassword, user.password_hash))
+                throw new BusinessException("La nueva contraseña debe ser distinta de la actual.");
+
+            // Tambien sube session_version: se cierran las demas sesiones abiertas
+            var ok = await _uniqueUserDL.UpdatePasswordAsync(cod_user, BCrypt.Net.BCrypt.HashPassword(newPassword));
+            if (!ok) throw new BusinessException("No se pudo actualizar la contraseña. Inténtalo nuevamente.");
+
+            await _audit.LogAsync(AuditCategories.Acceso, AuditActions.PasswordCambiada, true,
+                "UNIQUE_USER", cod_user.ToString(), reason);
+
+            return (await _uniqueUserDL.GetByIdAsync(cod_user))!;
+        }
+
         public async Task<bool> ResetPasswordAsync(int cod_user, string newPassword)
         {
+            PasswordPolicy.Validate(newPassword);
             var passwordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
             return await _uniqueUserDL.UpdatePasswordAsync(cod_user, passwordHash);
         }

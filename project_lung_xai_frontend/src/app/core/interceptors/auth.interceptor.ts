@@ -20,6 +20,10 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) 
     loadingService.show();
     return next(newReq).pipe(
         catchError((err: HttpErrorResponse) => {
+            // 403 con success 4: la contrasena es temporal y hay que cambiarla primero
+            if (err.status === 403 && err.error?.success === 4) {
+                router.navigate(['/change-password']);
+            }
             if (err.status === 401 && authService.authStatus() === 'authenticated') {
                 authService.logout();
                 alertUtils.sessionExpired().then((result) => {

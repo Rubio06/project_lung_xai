@@ -39,6 +39,9 @@ export class AuthService {
     });
 
     user = computed<UserResponse | null>(() => this._user());
+
+    /** Tiene contrasena temporal: hay que llevarlo a /change-password */
+    mustChangePassword = computed(() => this._user()?.must_change_password === true);
     token = computed<string | null>(() => this._token());
 
     public login(user: User): Observable<authResponse> {
@@ -73,6 +76,13 @@ export class AuthService {
     }
 
 
+
+    /** El usuario cambia su propia contrasena. Devuelve un token nuevo (el anterior deja de valer). */
+    public changePassword(currentPassword: string, newPassword: string): Observable<authResponse> {
+        return this.http
+            .post<authResponse>(`${this.env}system/auth/change-password`, { currentPassword, newPassword })
+            .pipe(tap((resp) => resp.success === 1 && this.handleAuthSuccess(resp)));
+    }
 
     public checkStatus(): Observable<boolean> {
         const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;

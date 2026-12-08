@@ -22,5 +22,8 @@ namespace _3.DataLayer.Entities
         public DateTime? lockout_until { get; set; }
         public bool is_locked { get; set; }
         public int lock_seconds_left { get; set; }
+
+        /// <summary>La contrasena la puso un administrador: debe cambiarla antes de usar el sistema.</summary>
+        public bool must_change_password { get; set; }
     }
 }

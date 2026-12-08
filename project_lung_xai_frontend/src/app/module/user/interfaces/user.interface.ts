@@ -19,6 +19,8 @@ export interface User {
     /** Bloqueada hasta esta fecha por intentos fallidos */
     lockout_until: string | null;
     is_locked: boolean;
+    /** Contrasena temporal: debe cambiarla en su proximo ingreso */
+    must_change_password: boolean;
 }
 
 export interface Role {

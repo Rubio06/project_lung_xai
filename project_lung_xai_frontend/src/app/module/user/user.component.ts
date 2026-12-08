@@ -10,14 +10,7 @@ import { ROLES, RoleColors, roleColors, USER_STATES } from '../../core/constants
 import { AlertUtils } from '../../shared/utils/alerts.utils';
 import { pageOfIndex, paginate } from '../../shared/utils/pagination.utils';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
-
-/** Misma politica que el backend (UserBL.ValidatePassword): 8+ caracteres, mayuscula, minuscula y numero. */
-const strongPasswordValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-    const value: string = control.value ?? '';
-    if (!value) return null;
-    const ok = /[A-Z]/.test(value) && /[a-z]/.test(value) && /\d/.test(value);
-    return ok ? null : { weakPassword: true };
-};
+import { strongPasswordValidator } from '../../shared/utils/password.validators';
 
 const passwordMatchValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
     const password = group.get('password');

@@ -7,6 +7,7 @@ import { CarruselComponent } from '../../layout/carrusel/carrusel.component';
 import { LoginIconComponent } from '../../layout/login-icon/login-icon.component';
 import { RepeatedMethodUtils } from '../../../../shared/utils/repeated-method.utils';
 import { HttpErrorResponse } from '@angular/common/http';
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, strongPasswordValidator } from '../../../../shared/utils/password.validators';
 
 export const passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const password = control.get('password');
@@ -37,7 +38,7 @@ export class ResetPasswordPageComponent implements OnInit {
 
     resetForm = this.fb.group(
         {
-            password: ['', [Validators.required, Validators.minLength(6)]],
+            password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH), Validators.maxLength(PASSWORD_MAX_LENGTH), strongPasswordValidator]],
             confirmPassword: ['', [Validators.required]],
         },
         { validators: passwordMatchValidator }
