@@ -34,14 +34,14 @@ namespace _1.PresentationLayer.Controllers
         [HttpPost("roles")]
         public async Task<IActionResult> CreateRole([FromBody] SaveRoleDto request)
         {
-            var codRole = await _permissionBL.CreateRoleAsync(request.name!, request.description);
+            var codRole = await _permissionBL.CreateRoleAsync(request.name!, request.description, request.mfa_required);
             return Ok(new ApiResponse<object>(1, "Rol creado. Ahora elige sus pantallas.", new { cod_role = codRole }));
         }
 
         [HttpPut("roles/{cod_role:int}")]
         public async Task<IActionResult> UpdateRole(int cod_role, [FromBody] SaveRoleDto request)
         {
-            await _permissionBL.UpdateRoleAsync(cod_role, request.name!, request.description);
+            await _permissionBL.UpdateRoleAsync(cod_role, request.name!, request.description, request.mfa_required);
             return Ok(new ApiResponse<object>(1, "Rol actualizado."));
         }
 

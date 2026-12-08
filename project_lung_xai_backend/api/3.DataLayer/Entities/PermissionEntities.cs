@@ -28,6 +28,8 @@ namespace _3.DataLayer.Entities
         public string state { get; set; } = string.Empty;
         public int active_users { get; set; }
         public int total_users { get; set; }
+        /// <summary>El rol exige verificacion en dos pasos</summary>
+        public bool mfa_required { get; set; }
     }
 
     /// <summary>Todo lo que necesita la pantalla "Roles y permisos".</summary>

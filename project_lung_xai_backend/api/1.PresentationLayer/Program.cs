@@ -22,12 +22,21 @@ DotNetEnv.Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Contrasena temporal: marca que pone OnTokenValidated y rutas que se permiten hasta cambiarla
-const string MustChangePasswordKey = "must_change_password";
+// Pasos obligatorios antes de usar el sistema. OnTokenValidated marca la peticion y un middleware
+// (mas abajo) solo deja pasar las rutas de ese paso: 1) cambiar la contrasena temporal,
+// 2) configurar la verificacion en dos pasos si su rol la exige.
+const string PendingStepKey = "pending_step";
 var PathsAllowedWithTemporaryPassword = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
     "/system/auth/check-status",
     "/system/auth/change-password",
+    "/system/auth/logout",
+};
+var PathsAllowedWithoutMfa = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+{
+    "/system/auth/check-status",
+    "/system/auth/mfa/setup",
+    "/system/auth/mfa/enable",
     "/system/auth/logout",
 };
 
@@ -73,6 +82,9 @@ builder.Services.AddScoped<IPermissionBL, PermissionBL>();
 builder.Services.AddScoped<IUserBL, UserBL>();
 
 builder.Services.AddScoped<JwtBL>();
+// Cifrado del secreto MFA: falla al arrancar si falta MFA__ENCRYPTIONKEY
+var mfaProtector = new MfaSecretProtector(builder.Configuration);
+builder.Services.AddSingleton(mfaProtector);
 builder.Services.AddScoped<IEmailService, EmailService>();
 
 // Configuracion JWT
@@ -126,7 +138,9 @@ builder.Services.AddAuthentication(options =>
                 else if (principal.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value != user.cod_role.ToString())
                     reason = "El rol del usuario cambió";
                 else if (user.must_change_password)
-                    context.HttpContext.Items[MustChangePasswordKey] = true; // ver middleware mas abajo
+                    context.HttpContext.Items[PendingStepKey] = "password"; // ver middleware mas abajo
+                else if (user.must_setup_mfa)
+                    context.HttpContext.Items[PendingStepKey] = "mfa";
             }
 
             if (reason != null)
@@ -241,16 +255,26 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Contrasena temporal (puesta por un administrador): hasta cambiarla, la API solo permite
-// verificar la sesion, cambiar la contrasena y cerrar sesion. El resto responde 403.
+// Paso pendiente: hasta completarlo la API solo permite las rutas de ese paso; el resto responde 403
+//  - success 4: contrasena temporal (puesta por un administrador)
+//  - success 6: su rol exige verificacion en dos pasos y aun no la configuro
 app.Use(async (context, next) =>
 {
-    if (context.Items.ContainsKey(MustChangePasswordKey) &&
-        !PathsAllowedWithTemporaryPassword.Contains(context.Request.Path.Value ?? ""))
+    var path = context.Request.Path.Value ?? "";
+    var step = context.Items[PendingStepKey] as string;
+
+    if (step == "password" && !PathsAllowedWithTemporaryPassword.Contains(path))
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         await context.Response.WriteAsJsonAsync(
             new ApiResponse<object>(4, "Debes cambiar tu contraseña antes de continuar."));
+        return;
+    }
+    if (step == "mfa" && !PathsAllowedWithoutMfa.Contains(path))
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await context.Response.WriteAsJsonAsync(
+            new ApiResponse<object>(6, "Debes configurar la verificación en dos pasos antes de continuar."));
         return;
     }
     await next();

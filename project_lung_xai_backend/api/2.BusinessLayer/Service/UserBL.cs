@@ -186,6 +186,22 @@ namespace _2.BusinessLayer.Services
                 $"Usuario {target}");
         }
 
+        public async Task ResetMfaAsync(int cod_user, int currentUserId)
+        {
+            if (cod_user == currentUserId)
+                throw new BusinessException("No puedes restablecer tu propia verificación en dos pasos: pídeselo a otro administrador.");
+
+            var target = await _authDL.GetByIdAsync(cod_user);
+            if (target != null && !target.mfa_enabled)
+                throw new BusinessException("El usuario no tiene la verificación en dos pasos activada.");
+
+            ThrowIfError(await _authDL.ResetMfaAsync(cod_user));
+
+            await _audit.LogAsync(AuditCategories.Usuarios, AuditActions.MfaRestablecido, true, Entity, cod_user.ToString(),
+                $"Usuario {target?.username ?? "#" + cod_user} · se desactivó su verificación en dos pasos y se cerraron sus sesiones" +
+                (target?.mfa_required == true ? " · deberá configurarla de nuevo al ingresar" : ""));
+        }
+
         private async Task<string> RoleNameAsync(int cod_role)
         {
             var roles = await _userDL.GetRolesAsync();

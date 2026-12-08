@@ -3,7 +3,7 @@ import { User } from '../interfaces/auth.interface';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable, of, tap, throwError, timeout } from 'rxjs';
 import { environment } from '@environments/environment';
-import { authResponse, UserResponse } from '../interfaces/auth-response.interface';
+import { authResponse, MfaSetupResponse, UserResponse } from '../interfaces/auth-response.interface';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HomeService } from '../../home/service/home.service';
 
@@ -42,6 +42,16 @@ export class AuthService {
 
     /** Tiene contrasena temporal: hay que llevarlo a /change-password */
     mustChangePassword = computed(() => this._user()?.must_change_password === true);
+
+    /** Su rol exige verificacion en dos pasos y aun no la configuro: hay que llevarlo a /mfa-setup */
+    mustSetupMfa = computed(() => this._user()?.must_setup_mfa === true);
+
+    /** Ruta a la que debe ir tras iniciar sesion (pasos obligatorios primero) */
+    nextUrl(): string {
+        if (this.mustChangePassword()) return '/change-password';
+        if (this.mustSetupMfa()) return '/mfa-setup';
+        return '/system';
+    }
     token = computed<string | null>(() => this._token());
 
     public login(user: User): Observable<authResponse> {
@@ -51,6 +61,8 @@ export class AuthService {
                     this.handleAuthSuccess(resp);
                     return;
                 }
+                // 5: contrasena correcta, falta el codigo de verificacion (todavia no hay sesion)
+                if (resp.success === 5) return;
 
                 this.logout();
             }),
@@ -76,6 +88,25 @@ export class AuthService {
     }
 
 
+
+    /** Segundo paso del login: codigo de 6 digitos de la app o un codigo de recuperacion. */
+    public verifyMfa(mfaToken: string, code: string): Observable<authResponse> {
+        return this.http
+            .post<authResponse>(`${this.env}system/auth/mfa/verify`, { mfaToken, code })
+            .pipe(tap((resp) => resp.success === 1 && this.handleAuthSuccess(resp)));
+    }
+
+    /** Configurar MFA, paso 1: secreto y enlace otpauth:// para el QR */
+    public mfaSetup(): Observable<MfaSetupResponse> {
+        return this.http.post<MfaSetupResponse>(`${this.env}system/auth/mfa/setup`, {});
+    }
+
+    /** Configurar MFA, paso 2: confirma con un codigo. Devuelve sesion nueva y codigos de recuperacion. */
+    public mfaEnable(code: string): Observable<authResponse> {
+        return this.http
+            .post<authResponse>(`${this.env}system/auth/mfa/enable`, { code })
+            .pipe(tap((resp) => resp.success === 1 && this.handleAuthSuccess(resp)));
+    }
 
     /** El usuario cambia su propia contrasena. Devuelve un token nuevo (el anterior deja de valer). */
     public changePassword(currentPassword: string, newPassword: string): Observable<authResponse> {

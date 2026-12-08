@@ -51,6 +51,58 @@ namespace _2.BusinessLayer.Service
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
+        // ----- Paso intermedio del login con MFA -----
+        // Audiencia propia: este token solo sirve para enviar el codigo de 6 digitos, no como sesion.
+        private string MfaAudience => $"{_configuration["Jwt:Audience"]}_mfa";
+        public const int MfaTokenMinutes = 5;
+
+        public string GenerateMfaToken(AuthEntities user)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.cod_user.ToString()),
+                new Claim(SessionClaims.Version, user.session_version.ToString()),
+                new Claim("purpose", "mfa")
+            };
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+            var token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"],
+                audience: MfaAudience,
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(MfaTokenMinutes),
+                signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+
+        /// <summary>Devuelve (cod_user, session_version) si el token del paso MFA es valido y no expiro.</summary>
+        public (int codUser, int sessionVersion)? ValidateMfaToken(string? token)
+        {
+            if (string.IsNullOrWhiteSpace(token)) return null;
+            var parameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = _configuration["Jwt:Issuer"],
+                ValidateAudience = true,
+                ValidAudience = MfaAudience,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!))
+            };
+            try
+            {
+                var principal = new JwtSecurityTokenHandler { MapInboundClaims = true }.ValidateToken(token, parameters, out _);
+                if (principal.FindFirst("purpose")?.Value != "mfa") return null;
+                if (!int.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var codUser)) return null;
+                if (!int.TryParse(principal.FindFirst(SessionClaims.Version)?.Value, out var sv)) return null;
+                return (codUser, sv);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         // Audiencia distinta para que un token de recuperación no sirva como token de sesión
         private string ResetAudience => $"{_configuration["Jwt:Audience"]}_password_reset";
 

@@ -42,6 +42,11 @@ export class UserService {
         return this.http.post<ApiResponse<unknown>>(`${this.url}/${cod_user}/unlock`, {});
     }
 
+    /** Restablece la verificacion en dos pasos (perdio el celular). Cierra sus sesiones. */
+    resetMfa(cod_user: number): Observable<ApiResponse<unknown>> {
+        return this.http.post<ApiResponse<unknown>>(`${this.url}/${cod_user}/reset-mfa`, {});
+    }
+
     /** Cierra todas las sesiones abiertas del usuario (invalida sus tokens) */
     revokeSessions(cod_user: number): Observable<ApiResponse<unknown>> {
         return this.http.post<ApiResponse<unknown>>(`${this.url}/${cod_user}/revoke-sessions`, {});

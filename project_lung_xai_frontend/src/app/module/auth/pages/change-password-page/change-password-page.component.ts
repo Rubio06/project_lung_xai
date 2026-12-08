@@ -80,7 +80,8 @@ export class ChangePasswordPageComponent {
                 this.isLoading.set(false);
                 if (resp.success === 1) {
                     AlertUtils.toast('success', 'Contraseña actualizada. ¡Bienvenido!');
-                    this.router.navigateByUrl('/system');
+                    // Si su rol exige MFA y aun no lo tiene, el siguiente paso es configurarlo
+                    this.router.navigateByUrl(this.authService.nextUrl());
                 } else {
                     this.repeatMethodUtils.showWarning(resp.message || 'No se pudo cambiar la contraseña.');
                 }

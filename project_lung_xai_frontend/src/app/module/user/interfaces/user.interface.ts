@@ -21,6 +21,10 @@ export interface User {
     is_locked: boolean;
     /** Contrasena temporal: debe cambiarla en su proximo ingreso */
     must_change_password: boolean;
+    /** Verificacion en dos pasos activada */
+    mfa_enabled: boolean;
+    /** Su rol exige verificacion en dos pasos */
+    mfa_required: boolean;
 }
 
 export interface Role {

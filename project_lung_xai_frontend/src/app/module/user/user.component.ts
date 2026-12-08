@@ -282,6 +282,26 @@ export class UserComponent implements OnInit {
         });
     }
 
+    /** Restablece la verificacion en dos pasos (perdio o cambio de celular) */
+    async resetMfa(user: User): Promise<void> {
+        const confirmed = await AlertUtils.confirm(
+            '¿Restablecer verificación en dos pasos?',
+            `Se desvinculará el celular de ${user.name} ${user.first_name}, sus códigos de recuperación dejarán de servir y se cerrarán sus sesiones.` +
+                (user.mfa_required ? ' En su próximo ingreso deberá vincular su nuevo celular.' : ''),
+            'Sí, restablecer',
+            'Cancelar',
+        );
+        if (!confirmed) return;
+
+        this.userService.resetMfa(user.cod_user).subscribe({
+            next: (resp) => {
+                AlertUtils.toast('success', resp.message);
+                this.loadData(user.cod_user);
+            },
+            error: (err: HttpErrorResponse) => AlertUtils.toast('error', this.errorMessage(err)),
+        });
+    }
+
     /** Quita el bloqueo por intentos fallidos */
     async unlock(user: User): Promise<void> {
         const confirmed = await AlertUtils.confirm(

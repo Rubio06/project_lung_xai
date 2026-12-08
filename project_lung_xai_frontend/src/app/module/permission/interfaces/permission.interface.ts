@@ -6,11 +6,14 @@ export interface PermissionRole {
     state: string;
     active_users: number;
     total_users: number;
+    /** Sus usuarios deben usar verificacion en dos pasos */
+    mfa_required: boolean;
 }
 
 export interface SaveRoleRequest {
     name: string;
     description: string | null;
+    mfa_required: boolean;
 }
 
 export interface PermissionRoute {

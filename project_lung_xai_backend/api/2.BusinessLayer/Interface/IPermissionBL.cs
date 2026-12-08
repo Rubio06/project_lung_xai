@@ -16,8 +16,8 @@ namespace _2.BusinessLayer.Interface
         Task<bool> RoleHasRouteAsync(int cod_role, string route_path);
 
         /// <summary>Crea un rol activo y sin pantallas. Devuelve el cod_role.</summary>
-        Task<int> CreateRoleAsync(string name, string? description);
-        Task UpdateRoleAsync(int cod_role, string name, string? description);
+        Task<int> CreateRoleAsync(string name, string? description, bool mfaRequired);
+        Task UpdateRoleAsync(int cod_role, string name, string? description, bool mfaRequired);
         /// <summary>Activa o desactiva un rol (no se borran roles).</summary>
         Task ChangeRoleStateAsync(int cod_role, bool active);
     }

@@ -103,19 +103,19 @@ namespace _2.BusinessLayer.Services
 
         // ------------------------------------------------------------------ administracion de roles
 
-        public async Task<int> CreateRoleAsync(string name, string? description)
+        public async Task<int> CreateRoleAsync(string name, string? description, bool mfaRequired)
         {
             (name, description) = Clean(name, description);
 
-            var result = await _permissionDL.InsertRoleAsync(name, description, _context.Username);
+            var result = await _permissionDL.InsertRoleAsync(name, description, mfaRequired, _context.Username);
             ThrowIfRoleError(result);
 
             await _audit.LogAsync(AuditCategories.Permisos, AuditActions.RolCreado, true, "ROLE_USER", result.ToString(),
-                $"Rol {name}" + (description != null ? $" · {description}" : ""));
+                $"Rol {name}" + (description != null ? $" · {description}" : "") + (mfaRequired ? " · Exige verificación en dos pasos" : ""));
             return result;
         }
 
-        public async Task UpdateRoleAsync(int cod_role, string name, string? description)
+        public async Task UpdateRoleAsync(int cod_role, string name, string? description, bool mfaRequired)
         {
             if (cod_role == Roles.AdministradorId)
                 throw new BusinessException("El rol Administrador es del sistema y no se puede modificar.");
@@ -123,7 +123,7 @@ namespace _2.BusinessLayer.Services
             (name, description) = Clean(name, description);
             var before = (await _permissionDL.ListRolesAsync()).FirstOrDefault(r => r.cod_role == cod_role);
 
-            ThrowIfRoleError(await _permissionDL.UpdateRoleAsync(cod_role, name, description, _context.Username));
+            ThrowIfRoleError(await _permissionDL.UpdateRoleAsync(cod_role, name, description, mfaRequired, _context.Username));
 
             var changes = new List<string>();
             if (before != null)
@@ -131,6 +131,8 @@ namespace _2.BusinessLayer.Services
                 if (before.name != name) changes.Add($"Nombre: {before.name} → {name}");
                 if ((before.description ?? "") != (description ?? ""))
                     changes.Add($"Descripción: {before.description ?? "(vacía)"} → {description ?? "(vacía)"}");
+                if (before.mfa_required != mfaRequired)
+                    changes.Add($"Verificación en dos pasos: {(before.mfa_required ? "Exigida" : "Opcional")} → {(mfaRequired ? "Exigida" : "Opcional")}");
             }
             await _audit.LogAsync(AuditCategories.Permisos, AuditActions.RolEditado, true, "ROLE_USER", cod_role.ToString(),
                 changes.Count == 0 ? $"Rol {name} · sin cambios" : $"Rol {before?.name ?? name} · {string.Join("; ", changes)}");

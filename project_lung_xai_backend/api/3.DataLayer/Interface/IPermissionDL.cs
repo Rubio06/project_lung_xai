@@ -12,8 +12,8 @@ namespace _3.DataLayer.Interface
 
         // Administracion de roles. Devuelven cod_role o un codigo de UserDbResult (-3, -7, -8).
         Task<List<RoleAdminEntities>> ListRolesAsync();
-        Task<int> InsertRoleAsync(string name, string? description, string? user);
-        Task<int> UpdateRoleAsync(int cod_role, string name, string? description, string? user);
+        Task<int> InsertRoleAsync(string name, string? description, bool mfaRequired, string? user);
+        Task<int> UpdateRoleAsync(int cod_role, string name, string? description, bool mfaRequired, string? user);
         Task<int> UpdateRoleStateAsync(int cod_role, string state, string? user);
     }
 }

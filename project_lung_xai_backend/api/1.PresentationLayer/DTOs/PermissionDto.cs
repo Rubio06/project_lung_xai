@@ -10,6 +10,9 @@ namespace _1.PresentationLayer.DTOs
 
         [StringLength(200, ErrorMessage = "La descripción no puede superar los 200 caracteres.")]
         public string? description { get; set; }
+
+        /// <summary>Los usuarios del rol deben usar verificacion en dos pasos</summary>
+        public bool mfa_required { get; set; }
     }
 
     public class UpdateRoleStateDto

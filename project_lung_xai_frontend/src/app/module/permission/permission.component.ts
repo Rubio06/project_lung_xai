@@ -64,6 +64,7 @@ export class PermissionComponent implements OnInit {
     roleForm = this.fb.nonNullable.group({
         name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
         description: ['', [Validators.maxLength(200)]],
+        mfa_required: [false],
     });
     selectedRole = computed(() => this.roles().find((r) => r.cod_role === this.selectedRoleId()) ?? null);
 
@@ -184,13 +185,13 @@ export class PermissionComponent implements OnInit {
     // ------------------------------------------------------------------ crear / editar / activar roles
 
     startCreate(): void {
-        this.roleForm.reset({ name: '', description: '' });
+        this.roleForm.reset({ name: '', description: '', mfa_required: false });
         this.submitted.set(false);
         this.mode.set('create');
     }
 
     startEdit(role: PermissionRole): void {
-        this.roleForm.reset({ name: role.name, description: role.description ?? '' });
+        this.roleForm.reset({ name: role.name, description: role.description ?? '', mfa_required: role.mfa_required });
         this.submitted.set(false);
         this.mode.set('edit');
     }
@@ -211,8 +212,8 @@ export class PermissionComponent implements OnInit {
             return;
         }
 
-        const { name, description } = this.roleForm.getRawValue();
-        const body = { name: name.trim(), description: description.trim() || null };
+        const { name, description, mfa_required } = this.roleForm.getRawValue();
+        const body = { name: name.trim(), description: description.trim() || null, mfa_required };
         const editingId = this.mode() === 'edit' ? this.selectedRoleId() : null;
 
         this.isSavingRole.set(true);

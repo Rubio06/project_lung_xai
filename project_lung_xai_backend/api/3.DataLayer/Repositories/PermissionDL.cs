@@ -89,12 +89,13 @@ namespace _3.DataLayer.Repositories
                     state = reader["state"] == DBNull.Value ? "" : reader["state"].ToString()!.Trim(),
                     active_users = Convert.ToInt32(reader["active_users"]),
                     total_users = Convert.ToInt32(reader["total_users"]),
+                    mfa_required = Convert.ToBoolean(reader["mfa_required"]),
                 });
             }
             return list;
         }
 
-        public async Task<int> InsertRoleAsync(string name, string? description, string? user)
+        public async Task<int> InsertRoleAsync(string name, string? description, bool mfaRequired, string? user)
         {
             using var cn = new SqlConnection(_connectionString);
             await cn.OpenAsync();
@@ -102,10 +103,11 @@ namespace _3.DataLayer.Repositories
             command.Parameters.Add("@name", SqlDbType.VarChar, 50).Value = name;
             command.Parameters.Add("@description", SqlDbType.VarChar, 200).Value = (object?)description ?? DBNull.Value;
             command.Parameters.Add("@user", SqlDbType.VarChar, 20).Value = Cut(user, 20);
+            command.Parameters.Add("@mfa_required", SqlDbType.Bit).Value = mfaRequired;
             return Convert.ToInt32(await command.ExecuteScalarAsync());
         }
 
-        public async Task<int> UpdateRoleAsync(int cod_role, string name, string? description, string? user)
+        public async Task<int> UpdateRoleAsync(int cod_role, string name, string? description, bool mfaRequired, string? user)
         {
             using var cn = new SqlConnection(_connectionString);
             await cn.OpenAsync();
@@ -114,6 +116,7 @@ namespace _3.DataLayer.Repositories
             command.Parameters.Add("@name", SqlDbType.VarChar, 50).Value = name;
             command.Parameters.Add("@description", SqlDbType.VarChar, 200).Value = (object?)description ?? DBNull.Value;
             command.Parameters.Add("@user", SqlDbType.VarChar, 20).Value = Cut(user, 20);
+            command.Parameters.Add("@mfa_required", SqlDbType.Bit).Value = mfaRequired;
             return Convert.ToInt32(await command.ExecuteScalarAsync());
         }
 

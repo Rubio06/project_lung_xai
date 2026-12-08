@@ -2,6 +2,7 @@
 using _3.DataLayer.Interface;
 using Microsoft.Data.SqlClient;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
 using _3.DataLayer.Procedures;
@@ -49,6 +50,11 @@ namespace _3.DataLayer.Repositories
                             is_locked = Convert.ToBoolean(reader["is_locked"]),
                             lock_seconds_left = Convert.ToInt32(reader["lock_seconds_left"]),
                             must_change_password = Convert.ToBoolean(reader["must_change_password"]),
+                            mfa_enabled = Convert.ToBoolean(reader["mfa_enabled"]),
+                            mfa_required = Convert.ToBoolean(reader["mfa_required"]),
+                            recovery_codes_left = Convert.ToInt32(reader["recovery_codes_left"]),
+                            mfa_secret = reader["mfa_secret"] == DBNull.Value ? null : reader["mfa_secret"].ToString(),
+                            mfa_last_step = reader["mfa_last_step"] == DBNull.Value ? null : Convert.ToInt64(reader["mfa_last_step"]),
                         };
                     }
                 }
@@ -87,6 +93,11 @@ namespace _3.DataLayer.Repositories
                             is_locked = Convert.ToBoolean(reader["is_locked"]),
                             lock_seconds_left = Convert.ToInt32(reader["lock_seconds_left"]),
                             must_change_password = Convert.ToBoolean(reader["must_change_password"]),
+                            mfa_enabled = Convert.ToBoolean(reader["mfa_enabled"]),
+                            mfa_required = Convert.ToBoolean(reader["mfa_required"]),
+                            recovery_codes_left = Convert.ToInt32(reader["recovery_codes_left"]),
+                            mfa_secret = reader["mfa_secret"] == DBNull.Value ? null : reader["mfa_secret"].ToString(),
+                            mfa_last_step = reader["mfa_last_step"] == DBNull.Value ? null : Convert.ToInt64(reader["mfa_last_step"]),
                         };
                     }
                 }
@@ -147,6 +158,54 @@ namespace _3.DataLayer.Repositories
             command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
             await command.ExecuteNonQueryAsync();
         }
+
+        // ----- Verificacion en dos pasos -----
+
+        private async Task<int> ScalarAsync(string procedure, Action<SqlParameterCollection> parameters)
+        {
+            using var cn = new SqlConnection(_connectionString);
+            await cn.OpenAsync();
+            using var command = new SqlCommand(procedure, cn) { CommandType = CommandType.StoredProcedure };
+            parameters(command.Parameters);
+            return Convert.ToInt32(await command.ExecuteScalarAsync());
+        }
+
+        public async Task<bool> SetMfaSecretAsync(int cod_user, string encryptedSecret) =>
+            await ScalarAsync(StoredProcedures.SP_MFA_SET_SECRET, p =>
+            {
+                p.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+                p.Add("@secret", SqlDbType.VarChar, 255).Value = encryptedSecret;
+            }) > 0;
+
+        public async Task<bool> EnableMfaAsync(int cod_user, long step, IEnumerable<string> recoveryHashes) =>
+            await ScalarAsync(StoredProcedures.SP_MFA_ENABLE, p =>
+            {
+                p.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+                p.Add("@step", SqlDbType.BigInt).Value = step;
+                p.Add("@codes", SqlDbType.VarChar, -1).Value = string.Join(",", recoveryHashes);
+            }) == 1;
+
+        public async Task<bool> AcceptMfaStepAsync(int cod_user, long step) =>
+            await ScalarAsync(StoredProcedures.SP_MFA_ACCEPT_STEP, p =>
+            {
+                p.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+                p.Add("@step", SqlDbType.BigInt).Value = step;
+            }) > 0;
+
+        public async Task<(bool used, int remaining)> UseRecoveryCodeAsync(int cod_user, string codeHash)
+        {
+            using var cn = new SqlConnection(_connectionString);
+            await cn.OpenAsync();
+            using var command = new SqlCommand(StoredProcedures.SP_MFA_USE_RECOVERY, cn) { CommandType = CommandType.StoredProcedure };
+            command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+            command.Parameters.Add("@code_hash", SqlDbType.Char, 64).Value = codeHash;
+            using var reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync()) return (false, 0);
+            return (Convert.ToInt32(reader["used"]) > 0, Convert.ToInt32(reader["remaining"]));
+        }
+
+        public Task<int> ResetMfaAsync(int cod_user) =>
+            ScalarAsync(StoredProcedures.SP_MFA_RESET, p => p.Add("@cod_user", SqlDbType.Int).Value = cod_user);
 
         public async Task<int> UnlockAsync(int cod_user)
         {

@@ -15,6 +15,7 @@ namespace _2.BusinessLayer.Services
         {
             AuditActions.LoginOk, AuditActions.LoginFallido, AuditActions.Logout,
             AuditActions.RecuperacionSolicitada, AuditActions.PasswordRestablecida, AuditActions.PasswordCambiada, AuditActions.AccesoDenegado,
+            AuditActions.MfaActivado, AuditActions.MfaFallido, AuditActions.MfaRecuperacionUsada, AuditActions.MfaRestablecido,
             AuditActions.UsuarioCreado, AuditActions.UsuarioEditado, AuditActions.UsuarioActivado,
             AuditActions.UsuarioDesactivado, AuditActions.EnlacePasswordEnviado, AuditActions.SesionesCerradas,
             AuditActions.CuentaBloqueada, AuditActions.UsuarioDesbloqueado, AuditActions.PermisosActualizados,

@@ -23,6 +23,11 @@ export const HomeGuard: CanMatchFn = async (route, segments) => {
         return router.createUrlTree(['/change-password']);
     }
 
+    // Su rol exige verificacion en dos pasos y aun no la configuro
+    if (authService.mustSetupMfa()) {
+        return router.createUrlTree(['/mfa-setup']);
+    }
+
 
     return true;
 };

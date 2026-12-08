@@ -26,6 +26,13 @@ namespace _3.DataLayer.Procedures
         public const string SP_REGISTER_LOGIN_SUCCESS = "SP_REGISTER_LOGIN_SUCCESS";
         public const string SP_UNLOCK_USER = "SP_UNLOCK_USER";
 
+        // Verificacion en dos pasos (SP_MFA.sql)
+        public const string SP_MFA_SET_SECRET = "SP_MFA_SET_SECRET";
+        public const string SP_MFA_ENABLE = "SP_MFA_ENABLE";
+        public const string SP_MFA_ACCEPT_STEP = "SP_MFA_ACCEPT_STEP";
+        public const string SP_MFA_USE_RECOVERY = "SP_MFA_USE_RECOVERY";
+        public const string SP_MFA_RESET = "SP_MFA_RESET";
+
         // Roles y permisos (database/procedures/SP_PERMISSIONS.sql)
         public const string SP_LIST_ROUTES = "SP_LIST_ROUTES";
         public const string SP_LIST_ROLE_ROUTES = "SP_LIST_ROLE_ROUTES";

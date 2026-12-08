@@ -19,6 +19,9 @@ namespace _3.DataLayer.Entities
         public DateTime? lockout_until { get; set; }
         public bool is_locked { get; set; }
         public bool must_change_password { get; set; }
+        public bool mfa_enabled { get; set; }
+        /// <summary>Su rol exige MFA</summary>
+        public bool mfa_required { get; set; }
     }
 
     /// <summary>Datos para crear o editar un usuario (ya validados y con la contrasena hasheada).</summary>

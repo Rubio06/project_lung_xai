@@ -28,5 +28,11 @@ namespace _2.BusinessLayer.Interface
 
         /// <summary>Quita el bloqueo por intentos fallidos.</summary>
         Task UnlockAsync(int cod_user);
+
+        /// <summary>
+        /// Restablece la verificacion en dos pasos (el usuario perdio el celular): la desactiva,
+        /// borra sus codigos de recuperacion y cierra sus sesiones. No se permite sobre uno mismo.
+        /// </summary>
+        Task ResetMfaAsync(int cod_user, int currentUserId);
     }
 }

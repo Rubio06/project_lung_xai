@@ -96,5 +96,13 @@ namespace _1.PresentationLayer.Controllers
             await _userBL.UnlockAsync(cod_user);
             return Ok(new ApiResponse<object>(1, "Usuario desbloqueado. Ya puede iniciar sesión."));
         }
+
+        /// <summary>Restablece la verificacion en dos pasos (perdio el celular).</summary>
+        [HttpPost("{cod_user:int}/reset-mfa")]
+        public async Task<IActionResult> ResetMfa(int cod_user)
+        {
+            await _userBL.ResetMfaAsync(cod_user, CurrentUserId);
+            return Ok(new ApiResponse<object>(1, "Verificación en dos pasos restablecida. Se cerraron sus sesiones."));
+        }
     }
 }

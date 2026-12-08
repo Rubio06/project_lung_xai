@@ -68,6 +68,13 @@ namespace _1.PresentationLayer.Controllers
                     new ApiResponse<object>(2, "El usuario o contrasenia es incorrecta"));
             }
 
+            // Verificacion en dos pasos: todavia no hay sesion, solo un token de 5 minutos para enviar el codigo
+            if (user.mfa_enabled)
+            {
+                return Ok(new ApiResponse<object>(5, "Ingresa el código de tu app de autenticación.",
+                    new { mfaToken = _jwtBL.GenerateMfaToken(user), expiresInMinutes = JwtBL.MfaTokenMinutes }));
+            }
+
             var token = _uniqueUserBL.GenerateToken(user);
             user.password_hash = string.Empty;
 
@@ -178,6 +185,63 @@ namespace _1.PresentationLayer.Controllers
                 1,
                 "Tu contrasenia ha sido actualizada con exito. Ya puedes iniciar sesion con tu nueva contrasenia."));
         }
+
+        /// <summary>Segundo paso del login con MFA: devuelve la sesion si el codigo es correcto.</summary>
+        [AllowAnonymous]
+        [EnableRateLimiting(RateLimits.Auth)]
+        [TypeFilter(typeof(BusinessExceptionFilter))]
+        [HttpPost("mfa/verify")]
+        public async Task<IActionResult> VerifyMfa([FromBody] MfaVerifyDto request)
+        {
+            var step = _jwtBL.ValidateMfaToken(request.mfaToken);
+            if (step == null)
+                return Unauthorized(new ApiResponse<object>(2, "La verificación expiró. Inicia sesión de nuevo."));
+
+            AuthEntities? user;
+            try
+            {
+                user = await _uniqueUserBL.VerifyMfaAsync(step.Value.codUser, step.Value.sessionVersion, request.code!);
+            }
+            catch (AccountLockedException ex)
+            {
+                return StatusCode(StatusCodes.Status423Locked, new ApiResponse<object>(2, ex.Message));
+            }
+
+            if (user == null)
+                return Unauthorized(new ApiResponse<object>(3, "El código no es correcto."));
+
+            var token = _uniqueUserBL.GenerateToken(user);
+            user.password_hash = string.Empty;
+            return Ok(new ApiResponse<object>(1, "Credenciales Correctas. Ingresando al Sistema.", new { token, user }));
+        }
+
+        /// <summary>Configurar MFA, paso 1: secreto y enlace para el codigo QR.</summary>
+        [Authorize]
+        [TypeFilter(typeof(BusinessExceptionFilter))]
+        [HttpPost("mfa/setup")]
+        public async Task<IActionResult> SetupMfa()
+        {
+            var (secret, uri) = await _uniqueUserBL.BeginMfaSetupAsync(CurrentUserId);
+            return Ok(new ApiResponse<object>(1, "Escanea el código con tu app de autenticación.", new { secret, uri }));
+        }
+
+        /// <summary>
+        /// Configurar MFA, paso 2: confirma con un codigo de la app. Devuelve un token nuevo
+        /// (se cierran las demas sesiones) y los codigos de recuperacion, que solo se muestran esta vez.
+        /// </summary>
+        [Authorize]
+        [EnableRateLimiting(RateLimits.Auth)]
+        [TypeFilter(typeof(BusinessExceptionFilter))]
+        [HttpPost("mfa/enable")]
+        public async Task<IActionResult> EnableMfa([FromBody] MfaEnableDto request)
+        {
+            var (user, recoveryCodes) = await _uniqueUserBL.EnableMfaAsync(CurrentUserId, request.code!);
+            var token = _uniqueUserBL.GenerateToken(user);
+            user.password_hash = string.Empty;
+            return Ok(new ApiResponse<object>(1, "Verificación en dos pasos activada.", new { token, user, recoveryCodes }));
+        }
+
+        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
         /// <summary>
         /// El usuario cambia su contrasena (obligatorio en el primer ingreso, o voluntario).

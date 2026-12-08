@@ -9,13 +9,9 @@
                 <app-login-icon />
             </div>
             <div class="login-heading flex justify-center flex-col text-center mb-5">
-                <span class="panel-kicker">{{ mode() === 'login' ? 'Sistema Inteligente' : 'Seguridad & Acceso' }}</span>
-                <h2>{{ mode() === 'login' ? 'Inicia sesión' : 'Recuperar contraseña' }}</h2>
-                <div>
-                    {{ mode() === 'login' 
-                        ? 'Accede a tu espacio inteligente de análisis pulmonar.' 
-                        : 'Ingresa tu correo electrónico registrado para restablecer tu acceso.' }}
-                </div>
+                <span class="panel-kicker">{{ heading().kicker }}</span>
+                <h2>{{ heading().title }}</h2>
+                <div>{{ heading().text }}</div>
             </div>
 
             @if (mode() === 'login') {
@@ -72,6 +68,61 @@
                         } @else {
                             Entrar al Portal
                         }
+                    </button>
+                </form>
+            } @else if (mode() === 'mfa') {
+                <!-- Verificacion en dos pasos -->
+                <form class="login-form animate-fade-in" (ngSubmit)="onMfaSubmit()" novalidate>
+                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e0e9f5] text-[#1d4e89]">
+                        @if (useRecovery()) {
+                            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5" /><path d="m10.7 12.3 9.8-9.8M17 6l3 3" /></svg>
+                        } @else {
+                            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3M9.5 10.5l2 2 3.5-4" /></svg>
+                        }
+                    </div>
+
+                    <div class="field-group form-control">
+                        <label class="label justify-center" for="mfa-code">
+                            <span>{{ useRecovery() ? 'Código de recuperación' : 'Código de 6 dígitos' }}</span>
+                        </label>
+                        <input #mfaInput id="mfa-code"
+                            class="input input-bordered w-full text-center font-mono text-2xl font-bold tracking-[0.4em]"
+                            [class.input-error]="mfaError()"
+                            type="text"
+                            [attr.inputmode]="useRecovery() ? 'text' : 'numeric'"
+                            [attr.autocomplete]="useRecovery() ? 'off' : 'one-time-code'"
+                            [attr.maxlength]="useRecovery() ? 11 : 6"
+                            [placeholder]="useRecovery() ? 'XXXXX-XXXXX' : '000000'"
+                            [attr.aria-invalid]="mfaError() ? true : null"
+                            aria-describedby="mfa-help"
+                            (input)="onMfaInput($event)" />
+                        @if (mfaError()) {
+                            <span id="mfa-help" class="text-xs text-error mt-1 text-center font-medium" role="alert">{{ mfaError() }}</span>
+                        } @else {
+                            <span id="mfa-help" class="text-xs text-slate-500 mt-1 text-center">
+                                {{ useRecovery() ? 'Mayúsculas o minúsculas, con o sin guion.' : 'El código cambia cada 30 segundos.' }}
+                            </span>
+                        }
+                    </div>
+
+                    <button class="submit-button btn btn-primary" type="submit" [disabled]="isLoading()">
+                        @if (isLoading()) {
+                            <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+                            Verificando...
+                        } @else {
+                            Verificar y entrar
+                        }
+                    </button>
+
+                    <button type="button" class="forgot-link mx-auto" (click)="toggleRecovery()">
+                        {{ useRecovery() ? 'Usar el código de mi app' : '¿No tienes tu celular? Usa un código de recuperación' }}
+                    </button>
+
+                    <button type="button"
+                        class="btn btn-ghost w-full border border-base-300 hover:bg-base-200 text-sm font-semibold flex items-center justify-center gap-2 text-[#1d4e89]"
+                        (click)="backToLogin()">
+                        <app-icons name="arrowLeft" klass="h-4 w-4" [strokeWidth]="2" />
+                        Volver al inicio de sesión
                     </button>
                 </form>
             } @else {

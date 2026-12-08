@@ -20,6 +20,9 @@ namespace _4.Common.Constants
         public const string PasswordCambiada = "PASSWORD_CAMBIADA";
         public const string AccesoDenegado = "ACCESO_DENEGADO";
         public const string CuentaBloqueada = "CUENTA_BLOQUEADA";
+        public const string MfaActivado = "MFA_ACTIVADO";
+        public const string MfaFallido = "MFA_FALLIDO";
+        public const string MfaRecuperacionUsada = "MFA_RECUPERACION_USADA";
 
         // Administracion de usuarios
         public const string UsuarioCreado = "USUARIO_CREADO";
@@ -29,6 +32,7 @@ namespace _4.Common.Constants
         public const string EnlacePasswordEnviado = "ENLACE_PASSWORD_ENVIADO";
         public const string SesionesCerradas = "SESIONES_CERRADAS";
         public const string UsuarioDesbloqueado = "USUARIO_DESBLOQUEADO";
+        public const string MfaRestablecido = "MFA_RESTABLECIDO";
 
         // Roles y permisos
         public const string PermisosActualizados = "PERMISOS_ACTUALIZADOS";
