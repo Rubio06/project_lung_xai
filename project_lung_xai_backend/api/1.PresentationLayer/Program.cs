@@ -57,6 +57,10 @@ builder.Services.AddScoped<IAuditDL>(u => new AuditDL(sqlString!));
 builder.Services.AddScoped<IAuditService, AuditService>();
 
 builder.Services.AddScoped<IUserDL>(u => new UserDL(sqlString!));
+
+// Roles y permisos
+builder.Services.AddScoped<IPermissionDL>(u => new PermissionDL(sqlString!));
+builder.Services.AddScoped<IPermissionBL, PermissionBL>();
 builder.Services.AddScoped<IUserBL, UserBL>();
 
 builder.Services.AddScoped<JwtBL>();

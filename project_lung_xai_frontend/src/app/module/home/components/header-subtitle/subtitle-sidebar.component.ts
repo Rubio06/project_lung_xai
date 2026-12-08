@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, type OnInit } from '@angular/core';
 import { IconsComponent } from '../../../../shared/components/icons/icons.component';
 import { UserResponse } from '../../../auth/interfaces/auth-response.interface';
-import { environment } from '@environments/environment.development';
+import { environment } from '@environments/environment';
 
 @Component({
     selector: 'app-subtitle-sidebar',

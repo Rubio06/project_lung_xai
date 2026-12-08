@@ -1,4 +1,4 @@
-export type AuditCategory = 'ACCESO' | 'USUARIOS';
+export type AuditCategory = 'ACCESO' | 'USUARIOS' | 'PERMISOS';
 
 export interface AuditEvent {
     cod_audit: number;
@@ -36,6 +36,7 @@ export interface AuditFilters {
 export const AUDIT_CATEGORIES: { value: AuditCategory; label: string }[] = [
     { value: 'ACCESO', label: 'Accesos' },
     { value: 'USUARIOS', label: 'Usuarios' },
+    { value: 'PERMISOS', label: 'Permisos' },
 ];
 
 export const AUDIT_ACTIONS: { value: string; label: string; category: AuditCategory }[] = [
@@ -53,4 +54,9 @@ export const AUDIT_ACTIONS: { value: string; label: string; category: AuditCateg
     { value: 'ENLACE_PASSWORD_ENVIADO', label: 'Enlace de contraseña enviado', category: 'USUARIOS' },
     { value: 'SESIONES_CERRADAS', label: 'Sesiones cerradas', category: 'USUARIOS' },
     { value: 'USUARIO_DESBLOQUEADO', label: 'Usuario desbloqueado', category: 'USUARIOS' },
+    { value: 'PERMISOS_ACTUALIZADOS', label: 'Permisos actualizados', category: 'PERMISOS' },
+    { value: 'ROL_CREADO', label: 'Rol creado', category: 'PERMISOS' },
+    { value: 'ROL_EDITADO', label: 'Rol editado', category: 'PERMISOS' },
+    { value: 'ROL_ACTIVADO', label: 'Rol activado', category: 'PERMISOS' },
+    { value: 'ROL_DESACTIVADO', label: 'Rol desactivado', category: 'PERMISOS' },
 ];

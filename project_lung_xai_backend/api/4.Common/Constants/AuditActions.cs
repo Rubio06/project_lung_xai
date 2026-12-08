@@ -5,6 +5,7 @@ namespace _4.Common.Constants
     {
         public const string Acceso = "ACCESO";
         public const string Usuarios = "USUARIOS";
+        public const string Permisos = "PERMISOS";
     }
 
     /// <summary>Acciones de AUDIT_LOG.action (el frontend tiene la misma lista para los filtros).</summary>
@@ -27,5 +28,12 @@ namespace _4.Common.Constants
         public const string EnlacePasswordEnviado = "ENLACE_PASSWORD_ENVIADO";
         public const string SesionesCerradas = "SESIONES_CERRADAS";
         public const string UsuarioDesbloqueado = "USUARIO_DESBLOQUEADO";
+
+        // Roles y permisos
+        public const string PermisosActualizados = "PERMISOS_ACTUALIZADOS";
+        public const string RolCreado = "ROL_CREADO";
+        public const string RolEditado = "ROL_EDITADO";
+        public const string RolActivado = "ROL_ACTIVADO";
+        public const string RolDesactivado = "ROL_DESACTIVADO";
     }
 }

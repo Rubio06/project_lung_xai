@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
-import { environment } from '@environments/environment.development';
+import { environment } from '@environments/environment';
 import { LoadingService } from './core/services/loading.service';
 import { GlobalLoaderComponent } from './shared/components/global-loader/global-loader.component';
 

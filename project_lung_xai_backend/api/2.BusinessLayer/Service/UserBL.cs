@@ -114,6 +114,14 @@ namespace _2.BusinessLayer.Services
 
         public async Task ChangeStateAsync(int cod_user, bool active, int currentUserId)
         {
+            // No se puede activar un usuario cuyo rol esta desactivado
+            if (active)
+            {
+                var current = await _authDL.GetByIdAsync(cod_user);
+                if (current != null && !(await _userDL.GetRolesAsync()).Any(r => r.cod_role == current.cod_role))
+                    throw new BusinessException("El rol de este usuario está desactivado. Asígnale otro rol o activa el rol primero.");
+            }
+
             if (cod_user == currentUserId && !active)
                 throw new BusinessException("No puedes desactivar tu propio usuario.");
 

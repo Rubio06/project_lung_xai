@@ -1,0 +1,380 @@
+<!-- Diseño "lista + detalle" como Usuarios: roles a la izquierda, pantallas del rol a la derecha -->
+<div class="flex flex-wrap items-start gap-5 p-1 text-[#0f1e3d] md:p-3">
+
+    <!-- ===================== TITULO DE LA PAGINA ===================== -->
+    <header class="relative flex w-full flex-wrap items-center gap-5 overflow-hidden rounded-2xl border border-slate-200 bg-white px-6 py-5">
+        <span class="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-[#1d4e89]/[0.06]" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute -bottom-20 right-24 h-36 w-36 rounded-full bg-[#1d4e89]/[0.04]" aria-hidden="true"></span>
+
+        <div class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e0e9f5] text-[#1d4e89] ring-1 ring-[#1d4e89]/10">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 7a2 2 0 0 1 2 2m4 0a6 6 0 0 1-7.7 5.7L11 17H9v2H7v2H4a1 1 0 0 1-1-1v-2.6a1 1 0 0 1 .3-.7l6-6A6 6 0 1 1 21 9z" />
+            </svg>
+        </div>
+
+        <div class="relative min-w-0 flex-1">
+            <nav aria-label="Ruta" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <span>Administración</span>
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                <span class="text-[#1d4e89]">Roles y permisos</span>
+            </nav>
+            <h1 class="mt-0.5 text-[26px] font-bold leading-tight tracking-tight text-[#0f1e3d]">Roles y permisos</h1>
+            <p class="text-sm text-slate-500">Elige qué pantallas puede ver cada rol. Cada usuario ve las pantallas de su rol.</p>
+        </div>
+
+        <div class="relative flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e0e9f5] px-3 py-1.5 text-xs font-semibold text-[#14284f]">
+                <span class="text-sm font-bold">{{ roles().length }}</span> {{ roles().length === 1 ? 'rol' : 'roles' }}
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                <span class="text-sm font-bold">{{ routes().length }}</span> pantallas
+            </span>
+        </div>
+    </header>
+
+    @if (isLoading() && roles().length === 0) {
+        <div class="flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-12 text-slate-500">
+            <span class="loading loading-spinner loading-md"></span> Cargando permisos...
+        </div>
+    } @else if (loadError()) {
+        <div class="flex w-full flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white p-10 text-center">
+            <p class="font-medium text-[#6f1427]">{{ loadError() }}</p>
+            <button type="button" class="btn btn-sm btn-outline" (click)="load()">Reintentar</button>
+        </div>
+    } @else {
+        <!-- ===================== LISTA DE ROLES ===================== -->
+        <section aria-label="Roles"
+            class="w-full self-start overflow-hidden rounded-2xl border border-slate-200 bg-white lg:w-[340px] lg:shrink-0">
+            <div class="flex items-center justify-between border-b border-slate-100 p-4">
+                <h2 class="text-lg font-bold">
+                    Roles <span class="text-sm font-medium text-slate-500">· {{ roles().length }}</span>
+                </h2>
+                <button type="button" aria-label="Nuevo rol" title="Nuevo rol"
+                    class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#1d4e89] text-white transition hover:bg-[#0f1e3d]"
+                    (click)="startCreate()">
+                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                </button>
+            </div>
+            <ul class="flex flex-col gap-0.5 p-2">
+                @if (mode() === 'create') {
+                    <li class="flex items-center gap-3 rounded-xl bg-[#e0e9f5] px-3 py-2.5 shadow-[inset_3px_0_0_#1d4e89]">
+                        <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#1d4e89] text-[#1d4e89]">+</span>
+                        <span class="font-semibold">Nuevo rol</span>
+                    </li>
+                }
+                @for (role of roles(); track role.cod_role) {
+                    @let c = roleColors(role.cod_role);
+                    <li>
+                        <button type="button" [class]="itemClass(role)"
+                            [attr.aria-current]="role.cod_role === selectedRoleId() ? 'true' : null"
+                            (click)="selectRole(role.cod_role)">
+                            <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold ring-2 ring-white"
+                                [style.background-color]="c.bg" [style.color]="c.fg">
+                                {{ roleInitials(role.name) }}
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate font-semibold">{{ role.name }}</span>
+                                <span class="block truncate text-xs text-slate-500">
+                                    {{ countFor(role.cod_role) }} {{ countFor(role.cod_role) === 1 ? 'pantalla' : 'pantallas' }}
+                                    · {{ role.active_users }} {{ role.active_users === 1 ? 'usuario' : 'usuarios' }}
+                                </span>
+                            </span>
+                            @if (role.state !== 'ACT') {
+                                <span class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Inactivo</span>
+                            } @else if (hasChanges(role.cod_role)) {
+                                <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#1d4e89] ring-1 ring-[#c7d5ea]">Sin guardar</span>
+                            }
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <!-- ===================== FICHA DEL ROL ===================== -->
+        @if (mode() === 'create') {
+            <section aria-label="Nuevo rol"
+                class="min-w-0 flex-1 basis-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <div class="flex flex-wrap items-center gap-5 border-b border-slate-100 bg-slate-50 px-7 py-6">
+                    <div class="flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-dashed border-[#1d4e89] text-3xl text-[#1d4e89]">+</div>
+                    <div class="min-w-[200px] flex-1">
+                        <h2 class="text-[22px] font-bold">Nuevo rol</h2>
+                        <p class="text-sm text-slate-600">Se crea sin pantallas; después eliges cuáles puede ver.</p>
+                    </div>
+                </div>
+                <!-- Formulario del rol (crear o editar nombre y descripcion) -->
+                <form class="grid grid-cols-1 gap-4 px-7 py-6" [formGroup]="roleForm" (ngSubmit)="saveRole()" novalidate>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="lx-field-label" for="r-name">Nombre del rol</label>
+                        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('name')">
+                            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z" /></svg>
+                            <input id="r-name" class="grow" formControlName="name" autocomplete="off" maxlength="50" placeholder="Ej. Médico Residente" />
+                        </div>
+                        @if (isInvalid('name')) {
+                            <span class="text-xs text-error">Entre 3 y 50 caracteres.</span>
+                        }
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="lx-field-label" for="r-description">Descripción <span class="font-normal text-slate-400">(opcional)</span></label>
+                        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('description')">
+                            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+                            <input id="r-description" class="grow" formControlName="description" autocomplete="off" maxlength="200" placeholder="¿Qué hace este rol en el sistema?" />
+                        </div>
+                        @if (isInvalid('description')) {
+                            <span class="text-xs text-error">Máximo 200 caracteres.</span>
+                        }
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+                        <button type="button"
+                            class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0f1e3d]"
+                            (click)="cancelForm()">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                            class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1d4e89] px-5 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                            [disabled]="isSavingRole()">
+                            @if (isSavingRole()) {
+                                <span class="loading loading-spinner loading-sm"></span>
+                            } @else {
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+                            }
+                            {{ mode() === 'create' ? 'Crear rol' : 'Guardar cambios' }}
+                        </button>
+                    </div>
+                </form>
+            </section>
+        } @else if (selectedRole(); as role) {
+            @let c = roleColors(role.cod_role);
+            <section aria-label="Pantallas del rol"
+                class="min-w-0 flex-1 basis-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+                <!-- Cabecera -->
+                <div class="flex flex-wrap items-center gap-5 border-b border-slate-100 bg-slate-50 px-7 py-6">
+                    <div class="flex h-[72px] w-[72px] items-center justify-center rounded-full text-[22px] font-bold ring-4 ring-white"
+                        [style.background-color]="c.bg" [style.color]="c.fg">
+                        {{ roleInitials(role.name) }}
+                    </div>
+                    <div class="min-w-[200px] flex-1">
+                        <h2 class="flex flex-wrap items-center gap-2 text-[22px] font-bold">
+                            {{ role.name }}
+                            @if (role.cod_role !== ADMIN && mode() === 'view') {
+                                <button type="button" title="Editar nombre y descripción" aria-label="Editar rol"
+                                    class="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-[#1d4e89] transition hover:bg-[#e0e9f5]"
+                                    (click)="startEdit(role)">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" /></svg>
+                                    Editar
+                                </button>
+                            }
+                        </h2>
+                        @if (role.description) {
+                            <p class="text-sm text-slate-600">{{ role.description }}</p>
+                        }
+                        <div class="mt-2 flex flex-wrap items-center gap-2 text-[13px]">
+                            <span class="rounded-full bg-[#e0e9f5] px-2.5 py-0.5 font-semibold text-[#14284f]">
+                                {{ countFor(role.cod_role) }} de {{ routes().length }} pantallas
+                            </span>
+                            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-600">
+                                {{ role.active_users }} {{ role.active_users === 1 ? 'usuario activo' : 'usuarios activos' }}
+                            </span>
+                            @if (role.state !== 'ACT') {
+                                <span class="rounded-full bg-slate-200 px-2.5 py-0.5 font-semibold text-slate-700">Inactivo</span>
+                            }
+                            @if (role.cod_role === ADMIN) {
+                                <span class="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-0.5 font-semibold text-slate-700">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                                    Administración fija
+                                </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                @if (mode() === 'edit') {
+                <!-- Formulario del rol (crear o editar nombre y descripcion) -->
+                <form class="grid grid-cols-1 gap-4 px-7 py-6" [formGroup]="roleForm" (ngSubmit)="saveRole()" novalidate>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="lx-field-label" for="r-name">Nombre del rol</label>
+                        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('name')">
+                            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z" /></svg>
+                            <input id="r-name" class="grow" formControlName="name" autocomplete="off" maxlength="50" placeholder="Ej. Médico Residente" />
+                        </div>
+                        @if (isInvalid('name')) {
+                            <span class="text-xs text-error">Entre 3 y 50 caracteres.</span>
+                        }
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="lx-field-label" for="r-description">Descripción <span class="font-normal text-slate-400">(opcional)</span></label>
+                        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('description')">
+                            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+                            <input id="r-description" class="grow" formControlName="description" autocomplete="off" maxlength="200" placeholder="¿Qué hace este rol en el sistema?" />
+                        </div>
+                        @if (isInvalid('description')) {
+                            <span class="text-xs text-error">Máximo 200 caracteres.</span>
+                        }
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+                        <button type="button"
+                            class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0f1e3d]"
+                            (click)="cancelForm()">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                            class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1d4e89] px-5 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                            [disabled]="isSavingRole()">
+                            @if (isSavingRole()) {
+                                <span class="loading loading-spinner loading-sm"></span>
+                            } @else {
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+                            }
+                            {{ mode() === 'create' ? 'Crear rol' : 'Guardar cambios' }}
+                        </button>
+                    </div>
+                </form>
+                } @else {
+                @if (role.state !== 'ACT') {
+                    <div class="mx-7 mt-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-[13px] text-slate-600">
+                        <svg class="h-5 w-5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                        El rol está inactivo: sus pantallas se conservan pero no se pueden cambiar. Actívalo abajo para editarlas.
+                    </div>
+                }
+                <!-- Pantallas por grupo -->
+                <div class="lx-fade-in grid grid-cols-1 gap-4 px-7 py-6 xl:grid-cols-2" [attr.data-role]="role.cod_role">
+                    @for (group of groups(); track group.label) {
+                        <div class="flex flex-col rounded-2xl border border-slate-200 p-4">
+                            <div class="mb-2 flex items-center justify-between gap-2 px-1">
+                                <p class="font-bold">
+                                    {{ group.label }}
+                                    <span class="ml-1 text-xs font-medium text-slate-400">{{ groupCount(role.cod_role, group) }}</span>
+                                </p>
+                                @if (groupEditable(group) && role.state === 'ACT') {
+                                    @let all = groupAllChecked(role.cod_role, group);
+                                    <button type="button"
+                                        class="rounded-lg px-2 py-1 text-xs font-semibold text-[#1d4e89] transition hover:bg-[#e0e9f5] disabled:opacity-50"
+                                        [disabled]="isSaving()" (click)="setGroup(role.cod_role, group, !all)">
+                                        {{ all ? 'Quitar todas' : 'Marcar todas' }}
+                                    </button>
+                                }
+                            </div>
+
+                            <ul class="flex flex-col gap-0.5">
+                                @for (row of group.rows; track row.route.cod_route) {
+                                    @let route = row.route;
+                                    @let locked = isLocked(route);
+                                    <li>
+                                        <label class="flex items-center gap-3 rounded-xl py-2.5 pr-3 transition"
+                                            [class]="(row.depth === 0 ? 'pl-3' : 'pl-9') + (locked ? ' cursor-not-allowed' : ' cursor-pointer hover:bg-slate-50')"
+                                            [title]="locked ? (role.cod_role === ADMIN ? 'Fija: el Administrador siempre tiene esta pantalla' : 'Solo el Administrador puede tener esta pantalla') : ''">
+                                            <span class="relative inline-flex">
+                                                <input type="checkbox" class="lx-check"
+                                                    [checked]="isChecked(role.cod_role, route)"
+                                                    [disabled]="locked || isSaving() || role.state !== 'ACT'"
+                                                    (change)="toggle(role.cod_role, route)" />
+                                                @if (isChanged(role.cod_role, route)) {
+                                                    <span class="absolute -right-1.5 -top-1.5 h-2.5 w-2.5 rounded-full bg-[#2b5a94] ring-2 ring-white" title="Cambio sin guardar"></span>
+                                                }
+                                            </span>
+                                            @if (row.depth === 0) {
+                                                <app-icons [name]="$any(route.icon_name || 'default')" klass="h-[18px] w-[18px] shrink-0 text-slate-400" [strokeWidth]="1.8" />
+                                            }
+                                            <span class="min-w-0 flex-1">
+                                                <span class="flex items-center gap-1.5 font-semibold" [class]="locked ? 'text-slate-500' : 'text-[#0f1e3d]'">
+                                                    {{ route.route_name }}
+                                                    @if (locked) {
+                                                        <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                                                    }
+                                                </span>
+                                                @if (route.description) {
+                                                    <span class="block truncate text-xs text-slate-500">{{ route.description }}</span>
+                                                }
+                                            </span>
+                                        </label>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+
+                <p class="mx-7 flex items-start gap-2 text-xs text-slate-500">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0 text-[#1d4e89]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v4h1" /></svg>
+                    Al marcar una subpantalla se marca también su pantalla principal; al quitar una pantalla se quitan sus subpantallas.
+                    Los usuarios verán los cambios la próxima vez que carguen el sistema.
+                </p>
+
+                <!-- Botones (igual que en Usuarios) -->
+                <div class="mx-7 mb-7 mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
+                    @if (changeCount() > 0) {
+                        <span class="mr-auto text-sm text-slate-500">
+                            <span class="font-semibold text-[#1d4e89]">{{ changeCount() }}</span>
+                            {{ changeCount() === 1 ? 'cambio sin guardar' : 'cambios sin guardar' }}
+                        </span>
+                    }
+                    <button type="button"
+                        class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0f1e3d] disabled:opacity-40 disabled:hover:bg-transparent"
+                        [disabled]="changeCount() === 0 || isSaving()" (click)="discard()">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+                        Descartar
+                    </button>
+                    <button type="button"
+                        class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1d4e89] px-5 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#1d4e89]"
+                        [disabled]="changeCount() === 0 || isSaving()" (click)="save()">
+                        @if (isSaving()) {
+                            <span class="loading loading-spinner loading-sm"></span>
+                        } @else {
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+                        }
+                        Guardar cambios
+                    </button>
+                </div>
+
+                <!-- Estado del rol -->
+                <div class="mx-7 mb-7 flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 p-5">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl"
+                        [class]="role.state === 'ACT' ? 'bg-[#6f1427]/10 text-[#6f1427]' : 'bg-[#e0e9f5] text-[#1d4e89]'">
+                        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.5a8 8 0 1 0 11.4 0" /></svg>
+                    </span>
+                    <div class="min-w-[200px] flex-1">
+                        <p class="font-bold">Estado del rol</p>
+                        <p class="text-[13px] text-slate-600">
+                            @if (role.cod_role === ADMIN) {
+                                El rol Administrador es del sistema: no se puede desactivar.
+                            } @else if (role.state !== 'ACT') {
+                                Inactivo: no se puede asignar a usuarios.
+                            } @else if (role.active_users > 0) {
+                                Tiene {{ role.active_users }} {{ role.active_users === 1 ? 'usuario activo' : 'usuarios activos' }}: cámbialos de rol antes de desactivarlo.
+                            } @else {
+                                Al desactivarlo ya no se podrá asignar a usuarios. Sus pantallas se conservan.
+                            }
+                        </p>
+                    </div>
+                    @if (role.cod_role === ADMIN) {
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                            Rol del sistema
+                        </span>
+                    } @else if (role.state === 'ACT') {
+                        <button type="button"
+                            class="inline-flex h-10 items-center gap-2 rounded-xl bg-[#6f1427] px-4 text-sm font-semibold text-white shadow-md shadow-[#6f1427]/25 transition hover:bg-[#4f0d1c] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#6f1427]"
+                            [disabled]="role.active_users > 0" (click)="toggleRoleState(role)">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.5a8 8 0 1 0 11.4 0" /></svg>
+                            Desactivar rol
+                        </button>
+                    } @else {
+                        <button type="button"
+                            class="inline-flex h-10 items-center gap-2 rounded-xl bg-[#1d4e89] px-4 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f] active:scale-[0.98]"
+                            (click)="toggleRoleState(role)">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.5a8 8 0 1 0 11.4 0" /></svg>
+                            Activar rol
+                        </button>
+                    }
+                </div>
+                }
+            </section>
+        }
+    }
+</div>

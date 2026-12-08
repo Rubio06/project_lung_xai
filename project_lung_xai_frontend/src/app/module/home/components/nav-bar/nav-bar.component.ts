@@ -5,7 +5,7 @@ import { filter, map } from 'rxjs';
 import { IconsComponent } from '../../../../shared/components/icons/icons.component';
 import { AuthService } from '../../../auth/services/auth.service';
 import { AlertUtils } from '../../../../shared/utils/alerts.utils';
-import { environment } from '@environments/environment.development';
+import { environment } from '@environments/environment';
 import { ResponseRoute } from '../../interfaces/home.interface';
 import { MENU_GROUPS } from '../../interfaces/menu-groups';
 

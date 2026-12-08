@@ -51,5 +51,8 @@ namespace _3.DataLayer.Entities
         public const int UsuarioNoExiste = -4;
         /// <summary>Username o email repetido detectado por la restriccion UNIQUE de la tabla.</summary>
         public const int Duplicado = -5;
+        // Roles (database/procedures/SP_ROLES_ADMIN.sql)
+        public const int RolNombreExiste = -7;
+        public const int RolConUsuariosActivos = -8;
     }
 }

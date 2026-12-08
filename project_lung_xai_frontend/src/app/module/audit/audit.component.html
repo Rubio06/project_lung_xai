@@ -34,81 +34,103 @@
     </header>
 
     <!-- ===================== FILTROS ===================== -->
-    <section aria-label="Filtros" class="rounded-2xl border border-slate-200 bg-white p-4">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.4fr)_1fr_1.3fr_1fr_1fr_1fr_auto]">
-
-            <div class="flex flex-col gap-1">
-                <label for="a-search" class="lx-field-label text-[0.8rem]">Buscar</label>
-                <label class="input input-bordered lx-input flex w-full items-center gap-2">
-                    <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                    <input id="a-search" type="search" class="grow" placeholder="Usuario o detalle"
-                        [value]="filters().search" (input)="setFilter('search', $any($event.target).value)" />
-                </label>
-            </div>
-
-            <div class="flex flex-col gap-1">
-                <label for="a-category" class="lx-field-label text-[0.8rem]">Categoría</label>
-                <div class="relative">
-                    <svg class="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4" /></svg>
-                    <select id="a-category" class="select select-bordered lx-input w-full pl-10"
-                        [value]="filters().category" (change)="setFilter('category', $any($event.target).value)">
-                        <option value="">Todas</option>
-                        @for (c of categories; track c.value) {
-                            <option [value]="c.value">{{ c.label }}</option>
+    <section aria-labelledby="filters-title" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/60">
+        <!-- Titulo del filtro (mismo estilo que "Registro de eventos") -->
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+            <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e0e9f5] text-[#1d4e89]">
+                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" /></svg>
+                </span>
+                <div>
+                    <h2 id="filters-title" class="text-base font-bold leading-tight">
+                        Filtros
+                        @if (activeFilterCount() > 0) {
+                            <span class="ml-1 rounded-full bg-[#1d4e89] px-2 py-0.5 align-middle text-[11px] font-semibold text-white">{{ activeFilterCount() }}</span>
                         }
-                    </select>
+                    </h2>
+                    <p class="text-xs text-slate-500">Busca eventos por usuario, fecha, categoría, resultado o acción</p>
                 </div>
             </div>
+        </div>
 
-            <div class="flex flex-col gap-1">
-                <label for="a-action" class="lx-field-label text-[0.8rem]">Acción</label>
-                <div class="relative">
-                    <svg class="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
-                    <select id="a-action" class="select select-bordered lx-input w-full pl-10"
-                        [value]="filters().action" (change)="setFilter('action', $any($event.target).value)">
-                        <option value="">Todas</option>
-                        @for (a of actions(); track a.value) {
-                            <option [value]="a.value" [selected]="a.value === filters().action">{{ a.label }}</option>
-                        }
-                    </select>
-                </div>
-            </div>
+        <div class="flex flex-col gap-4 p-4">
 
-            <div class="flex flex-col gap-1">
-                <label for="a-result" class="lx-field-label text-[0.8rem]">Resultado</label>
-                <div class="relative">
-                    <svg class="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>
-                    <select id="a-result" class="select select-bordered lx-input w-full pl-10"
-                        [value]="filters().success" (change)="setFilter('success', $any($event.target).value)">
-                        <option value="">Todos</option>
-                        <option value="true">Correcto</option>
-                        <option value="false">Fallido</option>
-                    </select>
-                </div>
-            </div>
+        <!-- Fila 1: busqueda + fechas + limpiar -->
+        <div class="flex flex-wrap items-center gap-3">
+            <label class="input input-bordered lx-input flex min-w-[240px] flex-1 items-center gap-2">
+                <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <span class="sr-only">Buscar</span>
+                <input type="search" class="grow" placeholder="Buscar por usuario o detalle"
+                    [value]="filters().search" (input)="setFilter('search', $any($event.target).value)" />
+            </label>
 
-            <div class="flex flex-col gap-1">
-                <label for="a-from" class="lx-field-label text-[0.8rem]">Desde</label>
-                <input id="a-from" type="date" class="input input-bordered lx-input w-full"
+            <!-- Rango de fechas en un solo campo -->
+            <div class="input input-bordered lx-input flex w-auto items-center gap-2">
+                <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+                <label class="sr-only" for="a-from">Desde</label>
+                <input id="a-from" type="date" class="w-[8.5rem] bg-transparent text-sm"
                     [value]="filters().date_from" [max]="filters().date_to || null"
                     (change)="setFilter('date_from', $any($event.target).value)" />
-            </div>
-
-            <div class="flex flex-col gap-1">
-                <label for="a-to" class="lx-field-label text-[0.8rem]">Hasta</label>
-                <input id="a-to" type="date" class="input input-bordered lx-input w-full"
+                <span class="text-slate-400" aria-hidden="true">—</span>
+                <label class="sr-only" for="a-to">Hasta</label>
+                <input id="a-to" type="date" class="w-[8.5rem] bg-transparent text-sm"
                     [value]="filters().date_to" [min]="filters().date_from || null"
                     (change)="setFilter('date_to', $any($event.target).value)" />
             </div>
 
-            <div class="flex items-end">
-                <button type="button" title="Limpiar filtros"
-                    class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-40 disabled:hover:bg-transparent"
-                    [disabled]="!hasFilters()" (click)="clearFilters()">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6" /><path d="M21 17a9 9 0 0 0-15-6.7L3 13" /></svg>
-                    Limpiar
+            @if (hasFilters()) {
+                <button type="button"
+                    class="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+                    (click)="clearFilters()">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                    Limpiar filtros
+                </button>
+            }
+        </div>
+
+        <!-- Fila 2: botones de seleccion rapida -->
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Categoría">
+                <span class="mr-1 text-xs font-bold uppercase tracking-wider text-slate-400">Categoría</span>
+                <button type="button" [class]="chipClass(filters().category === '')" [attr.aria-pressed]="filters().category === ''"
+                    (click)="setFilter('category', '')">Todas</button>
+                @for (c of categories; track c.value) {
+                    <button type="button" [class]="chipClass(filters().category === c.value)" [attr.aria-pressed]="filters().category === c.value"
+                        (click)="setFilter('category', c.value)">{{ c.label }}</button>
+                }
+            </div>
+
+            <span class="hidden h-6 w-px bg-slate-200 md:block" aria-hidden="true"></span>
+
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Resultado">
+                <span class="mr-1 text-xs font-bold uppercase tracking-wider text-slate-400">Resultado</span>
+                <button type="button" [class]="chipClass(filters().success === '')" [attr.aria-pressed]="filters().success === ''"
+                    (click)="setFilter('success', '')">Todos</button>
+                <button type="button" [class]="chipClass(filters().success === 'true')" [attr.aria-pressed]="filters().success === 'true'"
+                    (click)="setFilter('success', 'true')">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+                    Correcto
+                </button>
+                <button type="button" [class]="chipClass(filters().success === 'false')" [attr.aria-pressed]="filters().success === 'false'"
+                    (click)="setFilter('success', 'false')">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+                    Fallido
                 </button>
             </div>
+
+            <!-- Accion: muchas opciones, por eso es un select -->
+            <div class="relative ml-auto min-w-[220px]">
+                <svg class="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+                <label class="sr-only" for="a-action">Acción</label>
+                <select id="a-action" class="select select-bordered lx-input w-full pl-10"
+                    [value]="filters().action" (change)="setFilter('action', $any($event.target).value)">
+                    <option value="">Todas las acciones</option>
+                    @for (a of actions(); track a.value) {
+                        <option [value]="a.value" [selected]="a.value === filters().action">{{ a.label }}</option>
+                    }
+                </select>
+            </div>
+        </div>
         </div>
     </section>
 

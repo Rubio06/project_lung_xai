@@ -10,7 +10,7 @@ export const MENU_GROUPS: { label: string; paths: string[] }[] = [
     { label: 'General', paths: ['dashboard'] },
     { label: 'Diagnóstico', paths: ['prediction', 'history', 'patients'] },
     { label: 'Análisis', paths: ['reports', 'statistics'] },
-    { label: 'Administración', paths: ['users', 'configuration'] },
+    { label: 'Administración', paths: ['users', 'permissions', 'audit', 'configuration'] },
 ];
 
 export interface MenuGroup {

@@ -28,6 +28,11 @@ const ACTION_ICONS: Record<string, string> = {
     ENLACE_PASSWORD_ENVIADO: 'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',
     CUENTA_BLOQUEADA: 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4M12 15v2',
     USUARIO_DESBLOQUEADO: 'M5 11h14v10H5zM8 11V7a4 4 0 017.8-1.3',
+    PERMISOS_ACTUALIZADOS: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.7 5.7L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.6a1 1 0 01.3-.7l6-6A6 6 0 1121 9z',
+    ROL_CREADO: 'M12 3L4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3zM12 9v6M9 12h6',
+    ROL_EDITADO: 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z',
+    ROL_ACTIVADO: 'M12 2v10M18.4 6.6a9 9 0 11-12.8 0',
+    ROL_DESACTIVADO: 'M12 2v10M18.4 6.6a9 9 0 11-12.8 0',
     SESIONES_CERRADAS: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
 };
 
@@ -79,6 +84,12 @@ export class AuditComponent implements OnInit {
     actions = computed(() => {
         const category = this.filters().category;
         return category ? AUDIT_ACTIONS.filter((a) => a.category === category) : AUDIT_ACTIONS;
+    });
+
+    /** Cuantos filtros hay aplicados (las dos fechas cuentan como uno) */
+    activeFilterCount = computed(() => {
+        const f = this.filters();
+        return [f.search.trim(), f.category, f.action, f.success, f.date_from || f.date_to].filter(Boolean).length;
     });
 
     hasFilters = computed(() => Object.values(this.filters()).some((v) => v !== ''));
@@ -155,10 +166,18 @@ export class AuditComponent implements OnInit {
         return AUDIT_ACTIONS.find((a) => a.value === action)?.label ?? action;
     }
 
+    /** Boton de filtro rapido: azul del sistema cuando esta activo */
+    chipClass(active: boolean): string {
+        const base = 'inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition';
+        return active
+            ? `${base} bg-[#1d4e89] text-white shadow-sm shadow-[#1d4e89]/25`
+            : `${base} bg-white text-[#14284f] ring-1 ring-[#c7d5ea] hover:bg-[#e0e9f5]`;
+    }
+
     categoryClass(category: AuditCategory): string {
-        return category === 'ACCESO'
-            ? 'bg-[#e0e9f5] text-[#14284f]'
-            : 'bg-[#ede7fb] text-[#5b21b6]';
+        if (category === 'ACCESO') return 'bg-[#e0e9f5] text-[#14284f]';
+        if (category === 'PERMISOS') return 'bg-[#d3efe9] text-[#115e59]';
+        return 'bg-[#ede7fb] text-[#5b21b6]';
     }
 
     /** Icono de cada accion (trazos SVG de 24x24) */
@@ -175,7 +194,7 @@ export class AuditComponent implements OnInit {
      * "Usuario x · Campo: antes → despues; Campo: antes → despues".
      */
     changes(e: AuditEvent): { field: string; before: string; after: string }[] {
-        if (e.action !== 'USUARIO_EDITADO' || !e.detail) return [];
+        if ((e.action !== 'USUARIO_EDITADO' && e.action !== 'ROL_EDITADO') || !e.detail) return [];
         const body = e.detail.split(' · ').slice(1).join(' · ');
         return body
             .split('; ')

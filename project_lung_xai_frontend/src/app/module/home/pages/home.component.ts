@@ -30,7 +30,9 @@ export class HomeComponent implements OnInit {
     private homeService = inject(HomeService);
     public loadingService = inject(LoadingService);
     public sidebar = inject(SidebarService);
-    public items = signal<ResponseRoute[]>([])
+    /** Menu en arbol. Sale del estado de HomeService: si otra pantalla recarga las rutas
+     *  (ej. "Roles y permisos" al cambiar las del propio rol), el menu se actualiza solo. */
+    public items = computed(() => this.buildRouteTree(this.homeService.routes()));
 
     /** Modulos del menu repartidos por grupo (ver interfaces/menu-groups.ts) */
     public menuGroups = computed(() => groupMenu(this.items()));
@@ -51,10 +53,6 @@ export class HomeComponent implements OnInit {
         }
 
         this.homeService.getRoutes(codRole).subscribe({
-            next: (resp) => {
-                const tree = this.buildRouteTree(resp);
-                this.items.set(tree);
-            },
             error: (err) => {
                 console.error('Error al obtener las rutas', err);
             },

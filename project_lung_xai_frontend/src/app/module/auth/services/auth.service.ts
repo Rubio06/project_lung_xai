@@ -5,6 +5,7 @@ import { catchError, map, Observable, of, tap, throwError, timeout } from 'rxjs'
 import { environment } from '@environments/environment';
 import { authResponse, UserResponse } from '../interfaces/auth-response.interface';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { HomeService } from '../../home/service/home.service';
 
 
 type AuthStatus = 'checking' | 'authenticated' | 'not-authenticated';
@@ -18,6 +19,7 @@ export class AuthService {
     private _token = signal<string | null>(typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null);
 
     private http = inject(HttpClient);
+    private homeService = inject(HomeService);
     private env = environment.baseUrl;
 
     checkStatusResource = rxResource({
@@ -103,6 +105,8 @@ export class AuthService {
     }
 
     public logout(): void {
+        // El menu (y los permisos que usa RoleRouteGuard) es del usuario que sale
+        this.homeService.clearRoutes();
         this._token.set(null);
         this._user.set(null);
         this._authStatus.set('not-authenticated');

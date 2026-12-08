@@ -24,6 +24,18 @@ namespace _3.DataLayer.Procedures
         // Bloqueo y ultimo acceso (database/procedures/SP_LOCKOUT.sql)
         public const string SP_REGISTER_LOGIN_FAILURE = "SP_REGISTER_LOGIN_FAILURE";
         public const string SP_REGISTER_LOGIN_SUCCESS = "SP_REGISTER_LOGIN_SUCCESS";
-        public const string SP_UNLOCK_USER = "SP_UNLOCK_USER";
+        public const string SP_UNLOCK_USER = "SP_UNLOCK_USER";
+
+        // Roles y permisos (database/procedures/SP_PERMISSIONS.sql)
+        public const string SP_LIST_ROUTES = "SP_LIST_ROUTES";
+        public const string SP_LIST_ROLE_ROUTES = "SP_LIST_ROLE_ROUTES";
+        public const string SP_SET_ROLE_ROUTES = "SP_SET_ROLE_ROUTES";
+        public const string SP_ROLE_HAS_ROUTE = "SP_ROLE_HAS_ROUTE";
+
+        // Administracion de roles (database/procedures/SP_ROLES_ADMIN.sql)
+        public const string SP_LIST_ROLES_ADMIN = "SP_LIST_ROLES_ADMIN";
+        public const string SP_INSERT_ROLE = "SP_INSERT_ROLE";
+        public const string SP_UPDATE_ROLE = "SP_UPDATE_ROLE";
+        public const string SP_UPDATE_ROLE_STATE = "SP_UPDATE_ROLE_STATE";
     }
 }

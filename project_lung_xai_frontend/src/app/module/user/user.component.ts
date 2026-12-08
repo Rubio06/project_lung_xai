@@ -6,7 +6,7 @@ import { forkJoin, Observable } from 'rxjs';
 import { AuthService } from '../auth/services/auth.service';
 import { UserService } from './services/user.service';
 import { ApiResponse, Role, User } from './interfaces/user.interface';
-import { ROLES, USER_STATES } from '../../core/constants/roles';
+import { ROLES, RoleColors, roleColors, USER_STATES } from '../../core/constants/roles';
 import { AlertUtils } from '../../shared/utils/alerts.utils';
 import { pageOfIndex, paginate } from '../../shared/utils/pagination.utils';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
@@ -26,17 +26,6 @@ const passwordMatchValidator: ValidatorFn = (group: AbstractControl): Validation
     return password.value === confirm.value ? null : { passwordMismatch: true };
 };
 
-/**
- * Avatares estilo suave: fondo claro + iniciales oscuras del mismo tono, un color por rol.
- * (Iniciales con contraste mayor a 4.5:1 sobre su fondo.)
- */
-type AvatarColors = { bg: string; fg: string; ring: string };
-const AVATAR_BY_ROLE: Record<number, AvatarColors> = {
-    [ROLES.ADMINISTRADOR]: { bg: '#dce6f4', fg: '#14284f', ring: '#1d4e89' }, // azul del sistema
-    [ROLES.MEDICO]: { bg: '#d3efe9', fg: '#115e59', ring: '#0f766e' },        // verde azulado
-    [ROLES.INVESTIGADOR]: { bg: '#e9e3fb', fg: '#5b21b6', ring: '#7c3aed' },  // violeta
-};
-const AVATAR_DEFAULT: AvatarColors = { bg: '#e2e8f0', fg: '#334155', ring: '#64748b' }; // otros roles: gris
 
 /** Clases de una fila de la lista (Tailwind; se arman aqui porque llevan corchetes). */
 const ITEM_BASE = 'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition';
@@ -335,8 +324,8 @@ export class UserComponent implements OnInit {
     }
 
     /** Colores del avatar segun el rol del usuario */
-    avatar(user: Pick<User, 'cod_role'>): AvatarColors {
-        return AVATAR_BY_ROLE[user.cod_role] ?? AVATAR_DEFAULT;
+    avatar(user: Pick<User, 'cod_role'>): RoleColors {
+        return roleColors(user.cod_role);
     }
 
     initials(user: Pick<User, 'name' | 'first_name'>): string {

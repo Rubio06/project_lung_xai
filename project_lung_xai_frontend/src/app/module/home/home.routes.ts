@@ -9,6 +9,8 @@ import { StadisticComponent } from "../stadistic/stadistic.component";
 import { UserComponent } from "../user/user.component";
 import { AdminGuard } from "../../core/guards/admin.guard";
 import { AuditComponent } from "../audit/audit.component";
+import { PermissionComponent } from "../permission/permission.component";
+import { RoleRouteGuard } from "../../core/guards/role-route.guard";
 
 
 export const homeRoutes: Routes = [
@@ -17,32 +19,43 @@ export const homeRoutes: Routes = [
         component: HomeComponent,
         children: [
             {
+                // RoleRouteGuard: solo si el rol tiene la pantalla en "Roles y permisos"
                 path: 'dashboard',
                 component: DasboardComponent,
+                canMatch: [RoleRouteGuard],
             },
 
             {
                 path: 'prediction',
+                canMatch: [RoleRouteGuard],
                 children: [
                     {
                         path: 'new',
                         component: PredictionComponent,  // <-- vuelve a agregar esto
+                        canMatch: [RoleRouteGuard],
                         children: [
                             { path: 'type', component: StadisticComponent },
                             { path: 'anty', component: StadisticComponent },
                         ]
                     },
-                    { path: 'result', component: PatientComponent }
+                    { path: 'result', component: PatientComponent, canMatch: [RoleRouteGuard] }
                 ]
             },
             {
                 path: 'history',
                 component: HistoricComponent,
+                canMatch: [RoleRouteGuard],
             },
             {
                 // Solo Administrador (el backend lo vuelve a comprobar en cada peticion)
                 path: 'users',
                 component: UserComponent,
+                canMatch: [AdminGuard],
+            },
+            {
+                // Solo Administrador: que pantallas ve cada rol
+                path: 'permissions',
+                component: PermissionComponent,
                 canMatch: [AdminGuard],
             },
             {
