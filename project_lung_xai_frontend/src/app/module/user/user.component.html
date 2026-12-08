@@ -86,9 +86,17 @@
                             </span>
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate font-semibold">{{ user.name }} {{ user.first_name }}</span>
-                                <span class="block truncate text-xs text-slate-500">{{ user.name_role }}</span>
+                                <span class="block truncate text-xs text-slate-500"
+                                    [title]="user.last_login ? 'Último acceso: ' + (user.last_login | date: 'dd/MM/yyyy HH:mm') : 'Nunca ha iniciado sesión'">
+                                    {{ user.name_role }} · {{ user.last_login ? timeAgo(user.last_login) : 'Sin accesos' }}
+                                </span>
                             </span>
-                            @if (user.state === STATES.ACTIVO) {
+                            @if (user.is_locked) {
+                                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#6f1427]/10 px-2 py-0.5 text-[11px] font-semibold text-[#6f1427]">
+                                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                                    Bloqueado
+                                </span>
+                            } @else if (user.state === STATES.ACTIVO) {
                                 <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#1d4e89] ring-1 ring-[#c7d5ea]">Activo</span>
                             } @else {
                                 <span class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Inactivo</span>
@@ -142,7 +150,22 @@
                             } @else {
                                 <span class="rounded-full bg-slate-200 px-2.5 py-0.5 font-semibold text-slate-700">Inactivo</span>
                             }
+                            @if (user.is_locked) {
+                                <span class="inline-flex items-center gap-1 rounded-full bg-[#6f1427]/10 px-2.5 py-0.5 font-semibold text-[#6f1427]">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                                    Bloqueado
+                                </span>
+                            }
                             <span>{{ user.username }} · Registrado el {{ user.registration_date | date: 'dd/MM/yyyy' }}</span>
+                        </div>
+                        <div class="mt-1.5 flex items-center gap-1.5 text-[13px] text-slate-500">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                            @if (user.last_login) {
+                                Último acceso: <span class="font-semibold text-slate-700">{{ timeAgo(user.last_login) }}</span>
+                                <span>({{ user.last_login | date: 'dd/MM/yyyy HH:mm' }})</span>
+                            } @else {
+                                Nunca ha iniciado sesión
+                            }
                         </div>
                     </div>
                 }
@@ -270,6 +293,26 @@
 
             <!-- Contraseña y acceso (solo al editar) -->
             @if (mode() === 'edit' && selectedUser(); as user) {
+                @if (user.is_locked) {
+                    <div role="alert" class="mx-7 mb-4 flex flex-wrap items-center gap-4 rounded-2xl border border-[#6f1427]/20 bg-[#6f1427]/[0.06] p-4">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6f1427]/10 text-[#6f1427]">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><path d="M12 15v2" /></svg>
+                        </span>
+                        <div class="min-w-[220px] flex-1">
+                            <p class="font-bold text-[#6f1427]">Cuenta bloqueada por intentos fallidos</p>
+                            <p class="text-[13px] text-slate-600">
+                                Se desbloqueará sola a las <span class="font-semibold">{{ user.lockout_until | date: 'HH:mm' }}</span>.
+                                Revisa en Auditoría si los intentos fueron sospechosos.
+                            </p>
+                        </div>
+                        <button type="button"
+                            class="inline-flex h-10 items-center gap-2 rounded-xl bg-[#1d4e89] px-4 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f] active:scale-[0.98]"
+                            (click)="unlock(user)">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 7.8-1.3" /></svg>
+                            Desbloquear
+                        </button>
+                    </div>
+                }
                 <div class="mx-7 mb-7 grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
                     <!-- Contraseña -->
                     <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 p-5">

@@ -1,7 +1,10 @@
 ﻿using _1.PresentationLayer.DTOs;
 using _2.BusinessLayer.Interface;
 using _2.BusinessLayer.Service;
+using _3.DataLayer.Entities;
 using _4.Common.Constants;
+using _4.Common.Exceptions;
+using Microsoft.AspNetCore.RateLimiting;
 using _4.Common.Wappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -33,6 +36,7 @@ namespace _1.PresentationLayer.Controllers
         }
 
         [AllowAnonymous]
+        [EnableRateLimiting(RateLimits.Auth)]
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] AuthDto request)
         {
@@ -43,9 +47,18 @@ namespace _1.PresentationLayer.Controllers
                     new ApiResponse<object>(3, "El usuario y la contrasenia son obligatorios"));
             }
 
-            var user = await _uniqueUserBL.LoginAsync(
-                request.username,
-                request.password);
+            AuthEntities? user;
+            try
+            {
+                user = await _uniqueUserBL.LoginAsync(
+                    request.username,
+                    request.password);
+            }
+            catch (AccountLockedException ex)
+            {
+                // 423 Locked: la cuenta esta bloqueada temporalmente
+                return StatusCode(StatusCodes.Status423Locked, new ApiResponse<object>(2, ex.Message));
+            }
 
             if (user == null)
             {
@@ -67,6 +80,7 @@ namespace _1.PresentationLayer.Controllers
         }
 
         [AllowAnonymous]
+        [EnableRateLimiting(RateLimits.Auth)]
         [HttpPost("recover-password")]
         public async Task<IActionResult> RecoverPassword([FromBody] RecoverPasswordDto request)
         {

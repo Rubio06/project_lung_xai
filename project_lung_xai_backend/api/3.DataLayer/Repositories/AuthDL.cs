@@ -44,6 +44,10 @@ namespace _3.DataLayer.Repositories
                             state = reader["state"] != DBNull.Value ? reader["state"].ToString()!.Trim() : "",
                             name_role = reader["name_role"].ToString()!,
                             session_version = Convert.ToInt32(reader["session_version"]),
+                            last_login = reader["last_login"] == DBNull.Value ? null : Convert.ToDateTime(reader["last_login"]),
+                            lockout_until = reader["lockout_until"] == DBNull.Value ? null : Convert.ToDateTime(reader["lockout_until"]),
+                            is_locked = Convert.ToBoolean(reader["is_locked"]),
+                            lock_seconds_left = Convert.ToInt32(reader["lock_seconds_left"]),
                         };
                     }
                 }
@@ -77,6 +81,10 @@ namespace _3.DataLayer.Repositories
                             password_hash = reader["password_hash"].ToString()!,
                             name_role = reader["name_role"].ToString()!,
                             session_version = Convert.ToInt32(reader["session_version"]),
+                            last_login = reader["last_login"] == DBNull.Value ? null : Convert.ToDateTime(reader["last_login"]),
+                            lockout_until = reader["lockout_until"] == DBNull.Value ? null : Convert.ToDateTime(reader["lockout_until"]),
+                            is_locked = Convert.ToBoolean(reader["is_locked"]),
+                            lock_seconds_left = Convert.ToInt32(reader["lock_seconds_left"]),
                         };
                     }
                 }
@@ -89,7 +97,7 @@ namespace _3.DataLayer.Repositories
             using (var cn = new SqlConnection(_connectionString))
             {
                 await cn.OpenAsync();
-                const string query = "UPDATE [dbo].[UNIQUE_USER] SET password_hash = @password_hash, session_version = session_version + 1 WHERE cod_user = @cod_user";
+                const string query = "UPDATE [dbo].[UNIQUE_USER] SET password_hash = @password_hash, session_version = session_version + 1, failed_attempts = 0, lockout_until = NULL WHERE cod_user = @cod_user";
                 using var command = new SqlCommand(query, cn);
                 command.Parameters.Add("@password_hash", SqlDbType.VarChar, 255).Value = password_hash;
                 command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
@@ -108,6 +116,44 @@ namespace _3.DataLayer.Repositories
             command.CommandType = CommandType.StoredProcedure;
             command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
 
+            return Convert.ToInt32(await command.ExecuteScalarAsync());
+        }
+
+        public async Task<(int attempts, bool locked)> RegisterLoginFailureAsync(int cod_user, int maxAttempts, int lockMinutes)
+        {
+            using var cn = new SqlConnection(_connectionString);
+            await cn.OpenAsync();
+
+            using var command = new SqlCommand(StoredProcedures.SP_REGISTER_LOGIN_FAILURE, cn);
+            command.CommandType = CommandType.StoredProcedure;
+            command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+            command.Parameters.Add("@max_attempts", SqlDbType.Int).Value = maxAttempts;
+            command.Parameters.Add("@lock_minutes", SqlDbType.Int).Value = lockMinutes;
+
+            using var reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync()) return (0, false);
+            return (Convert.ToInt32(reader["failed_attempts"]), Convert.ToBoolean(reader["locked"]));
+        }
+
+        public async Task RegisterLoginSuccessAsync(int cod_user)
+        {
+            using var cn = new SqlConnection(_connectionString);
+            await cn.OpenAsync();
+
+            using var command = new SqlCommand(StoredProcedures.SP_REGISTER_LOGIN_SUCCESS, cn);
+            command.CommandType = CommandType.StoredProcedure;
+            command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+            await command.ExecuteNonQueryAsync();
+        }
+
+        public async Task<int> UnlockAsync(int cod_user)
+        {
+            using var cn = new SqlConnection(_connectionString);
+            await cn.OpenAsync();
+
+            using var command = new SqlCommand(StoredProcedures.SP_UNLOCK_USER, cn);
+            command.CommandType = CommandType.StoredProcedure;
+            command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
             return Convert.ToInt32(await command.ExecuteScalarAsync());
         }
     }

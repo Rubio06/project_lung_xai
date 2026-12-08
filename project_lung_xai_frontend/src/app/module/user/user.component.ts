@@ -300,6 +300,40 @@ export class UserComponent implements OnInit {
         });
     }
 
+    /** Quita el bloqueo por intentos fallidos */
+    async unlock(user: User): Promise<void> {
+        const confirmed = await AlertUtils.confirm(
+            '¿Desbloquear usuario?',
+            `${user.name} ${user.first_name} podrá volver a iniciar sesión de inmediato. Si los intentos no fueron suyos, envíale también un enlace de contraseña.`,
+            'Sí, desbloquear',
+            'Cancelar',
+        );
+        if (!confirmed) return;
+
+        this.userService.unlock(user.cod_user).subscribe({
+            next: (resp) => {
+                AlertUtils.toast('success', resp.message);
+                this.loadData(user.cod_user);
+            },
+            error: (err: HttpErrorResponse) => AlertUtils.toast('error', this.errorMessage(err)),
+        });
+    }
+
+    /** "hace 5 min", "hace 3 h", "ayer", "hace 4 días" o la fecha si es antiguo */
+    timeAgo(value: string | null): string {
+        if (!value) return 'Nunca';
+        const date = new Date(value);
+        const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
+        if (minutes < 1) return 'Hace un momento';
+        if (minutes < 60) return `Hace ${minutes} min`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `Hace ${hours} h`;
+        const days = Math.floor(hours / 24);
+        if (days === 1) return 'Ayer';
+        if (days < 30) return `Hace ${days} días`;
+        return date.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
     /** Colores del avatar segun el rol del usuario */
     avatar(user: Pick<User, 'cod_role'>): AvatarColors {
         return AVATAR_BY_ROLE[user.cod_role] ?? AVATAR_DEFAULT;

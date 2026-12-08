@@ -42,7 +42,8 @@ export class RepeatedMethodUtils {
 
         this.errorMessage.set(backendResponse?.message || 'No pudo ingresar al servidor, comuníquese con soporte.');
 
-        if (status === 401) {
+        if (status === 401 || status === 423 || status === 429) {
+            // 423: cuenta bloqueada por intentos fallidos / 429: demasiadas peticiones
             this.alertType.set('warning');
 
         } else if (status === 400) {
@@ -54,9 +55,10 @@ export class RepeatedMethodUtils {
         }
 
         this.hasError.set(true);
+        // Los avisos de bloqueo son mas largos: se dejan mas tiempo en pantalla
         setTimeout(() => {
             this.hasError.set(false);
-        }, 3000);
+        }, status === 423 || status === 429 ? 7000 : 3000);
 
 
     }

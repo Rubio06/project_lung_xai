@@ -17,6 +17,7 @@ namespace _4.Common.Constants
         public const string RecuperacionSolicitada = "RECUPERACION_SOLICITADA";
         public const string PasswordRestablecida = "PASSWORD_RESTABLECIDA";
         public const string AccesoDenegado = "ACCESO_DENEGADO";
+        public const string CuentaBloqueada = "CUENTA_BLOQUEADA";
 
         // Administracion de usuarios
         public const string UsuarioCreado = "USUARIO_CREADO";
@@ -25,5 +26,6 @@ namespace _4.Common.Constants
         public const string UsuarioDesactivado = "USUARIO_DESACTIVADO";
         public const string EnlacePasswordEnviado = "ENLACE_PASSWORD_ENVIADO";
         public const string SesionesCerradas = "SESIONES_CERRADAS";
+        public const string UsuarioDesbloqueado = "USUARIO_DESBLOQUEADO";
     }
 }

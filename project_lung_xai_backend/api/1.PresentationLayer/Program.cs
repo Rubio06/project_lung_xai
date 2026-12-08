@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 
 // Carga las claves del archivo .env (busca hacia carpetas superiores hasta encontrarlo).
@@ -183,6 +185,29 @@ builder.Services.AddScoped<IAuthorizationHandler, ActiveAdminHandler>();
 
 
 
+// Limite de peticiones por IP en login y recuperacion de contrasena (contra ataques de fuerza bruta).
+// Nota: en Docker todas las peticiones llegan con la IP del gateway, asi que el limite es compartido;
+// detras de un proxy configurar ForwardedHeaders para usar la IP real del cliente.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(RateLimits.Auth, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "sin-ip",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = builder.Configuration.GetValue("RateLimit:AuthPerMinute", 20),
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new ApiResponse<object>(2, "Demasiados intentos. Espera un minuto e inténtalo de nuevo."), token);
+    };
+});
+
 var app = builder.Build();
 app.UseRouting();
 
@@ -197,6 +222,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

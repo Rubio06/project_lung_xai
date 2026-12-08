@@ -43,6 +43,9 @@ namespace _3.DataLayer.Repositories
                     registration_date = Convert.ToDateTime(reader["registration_date"]),
                     cod_role = Convert.ToInt32(reader["cod_role"]),
                     name_role = reader["name_role"].ToString()!,
+                    last_login = reader["last_login"] == DBNull.Value ? null : Convert.ToDateTime(reader["last_login"]),
+                    lockout_until = reader["lockout_until"] == DBNull.Value ? null : Convert.ToDateTime(reader["lockout_until"]),
+                    is_locked = Convert.ToBoolean(reader["is_locked"]),
                 });
             }
 

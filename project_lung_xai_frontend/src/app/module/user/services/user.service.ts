@@ -37,6 +37,11 @@ export class UserService {
         return this.http.patch<ApiResponse<null>>(`${this.url}/${codUser}/state`, { active });
     }
 
+    /** Quita el bloqueo por intentos fallidos */
+    unlock(cod_user: number): Observable<ApiResponse<unknown>> {
+        return this.http.post<ApiResponse<unknown>>(`${this.url}/${cod_user}/unlock`, {});
+    }
+
     /** Cierra todas las sesiones abiertas del usuario (invalida sus tokens) */
     revokeSessions(cod_user: number): Observable<ApiResponse<unknown>> {
         return this.http.post<ApiResponse<unknown>>(`${this.url}/${cod_user}/revoke-sessions`, {});

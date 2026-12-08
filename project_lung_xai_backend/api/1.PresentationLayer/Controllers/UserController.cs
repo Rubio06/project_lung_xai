@@ -88,5 +88,13 @@ namespace _1.PresentationLayer.Controllers
             await _userBL.RevokeSessionsAsync(cod_user, CurrentUserId);
             return Ok(new ApiResponse<object>(1, "Se cerraron todas las sesiones del usuario."));
         }
+
+        /// <summary>Quita el bloqueo por intentos fallidos.</summary>
+        [HttpPost("{cod_user:int}/unlock")]
+        public async Task<IActionResult> Unlock(int cod_user)
+        {
+            await _userBL.UnlockAsync(cod_user);
+            return Ok(new ApiResponse<object>(1, "Usuario desbloqueado. Ya puede iniciar sesión."));
+        }
     }
 }

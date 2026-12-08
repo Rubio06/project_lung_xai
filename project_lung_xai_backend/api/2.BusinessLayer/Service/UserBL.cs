@@ -169,6 +169,15 @@ namespace _2.BusinessLayer.Services
                 $"Usuario {target} · se cerraron todas sus sesiones abiertas");
         }
 
+        public async Task UnlockAsync(int cod_user)
+        {
+            ThrowIfError(await _authDL.UnlockAsync(cod_user));
+
+            var target = (await _authDL.GetByIdAsync(cod_user))?.username ?? $"#{cod_user}";
+            await _audit.LogAsync(AuditCategories.Usuarios, AuditActions.UsuarioDesbloqueado, true, Entity, cod_user.ToString(),
+                $"Usuario {target}");
+        }
+
         private async Task<string> RoleNameAsync(int cod_role)
         {
             var roles = await _userDL.GetRolesAsync();

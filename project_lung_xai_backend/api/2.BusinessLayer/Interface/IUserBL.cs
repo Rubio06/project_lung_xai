@@ -25,5 +25,8 @@ namespace _2.BusinessLayer.Interface
 
         /// <summary>Cierra todas las sesiones abiertas del usuario (no se permite sobre uno mismo).</summary>
         Task RevokeSessionsAsync(int cod_user, int currentUserId);
+
+        /// <summary>Quita el bloqueo por intentos fallidos.</summary>
+        Task UnlockAsync(int cod_user);
     }
 }

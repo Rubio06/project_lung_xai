@@ -16,5 +16,11 @@ namespace _3.DataLayer.Entities
         public string name_role { get; set; } = string.Empty;
         /// <summary>Se compara con el claim "sv" del token; si cambia, las sesiones abiertas dejan de valer.</summary>
         public int session_version { get; set; }
+
+        // Bloqueo por intentos fallidos y ultimo acceso (database/procedures/SP_LOCKOUT.sql)
+        public DateTime? last_login { get; set; }
+        public DateTime? lockout_until { get; set; }
+        public bool is_locked { get; set; }
+        public int lock_seconds_left { get; set; }
     }
 }

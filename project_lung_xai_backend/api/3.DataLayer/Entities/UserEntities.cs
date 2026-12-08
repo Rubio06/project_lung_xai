@@ -15,6 +15,9 @@ namespace _3.DataLayer.Entities
         public DateTime registration_date { get; set; }
         public int cod_role { get; set; }
         public string name_role { get; set; } = string.Empty;
+        public DateTime? last_login { get; set; }
+        public DateTime? lockout_until { get; set; }
+        public bool is_locked { get; set; }
     }
 
     /// <summary>Datos para crear o editar un usuario (ya validados y con la contrasena hasheada).</summary>

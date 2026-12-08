@@ -19,6 +19,11 @@ namespace _3.DataLayer.Procedures
         public const string SP_LIST_AUDIT = "SP_LIST_AUDIT";
 
         // Sesiones (database/procedures/SP_SESSIONS.sql)
-        public const string SP_REVOKE_USER_SESSIONS = "SP_REVOKE_USER_SESSIONS";
+        public const string SP_REVOKE_USER_SESSIONS = "SP_REVOKE_USER_SESSIONS";
+
+        // Bloqueo y ultimo acceso (database/procedures/SP_LOCKOUT.sql)
+        public const string SP_REGISTER_LOGIN_FAILURE = "SP_REGISTER_LOGIN_FAILURE";
+        public const string SP_REGISTER_LOGIN_SUCCESS = "SP_REGISTER_LOGIN_SUCCESS";
+        public const string SP_UNLOCK_USER = "SP_UNLOCK_USER";
     }
 }

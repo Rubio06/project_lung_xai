@@ -45,10 +45,12 @@ export const AUDIT_ACTIONS: { value: string; label: string; category: AuditCateg
     { value: 'RECUPERACION_SOLICITADA', label: 'Recuperación de contraseña', category: 'ACCESO' },
     { value: 'PASSWORD_RESTABLECIDA', label: 'Contraseña restablecida', category: 'ACCESO' },
     { value: 'ACCESO_DENEGADO', label: 'Acceso denegado', category: 'ACCESO' },
+    { value: 'CUENTA_BLOQUEADA', label: 'Cuenta bloqueada', category: 'ACCESO' },
     { value: 'USUARIO_CREADO', label: 'Usuario creado', category: 'USUARIOS' },
     { value: 'USUARIO_EDITADO', label: 'Usuario editado', category: 'USUARIOS' },
     { value: 'USUARIO_ACTIVADO', label: 'Usuario activado', category: 'USUARIOS' },
     { value: 'USUARIO_DESACTIVADO', label: 'Usuario desactivado', category: 'USUARIOS' },
     { value: 'ENLACE_PASSWORD_ENVIADO', label: 'Enlace de contraseña enviado', category: 'USUARIOS' },
     { value: 'SESIONES_CERRADAS', label: 'Sesiones cerradas', category: 'USUARIOS' },
+    { value: 'USUARIO_DESBLOQUEADO', label: 'Usuario desbloqueado', category: 'USUARIOS' },
 ];

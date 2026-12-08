@@ -14,6 +14,11 @@ export interface User {
     registration_date: string;
     cod_role: number;
     name_role: string;
+    /** Ultimo inicio de sesion correcto (null = nunca) */
+    last_login: string | null;
+    /** Bloqueada hasta esta fecha por intentos fallidos */
+    lockout_until: string | null;
+    is_locked: boolean;
 }
 
 export interface Role {

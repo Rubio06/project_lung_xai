@@ -17,6 +17,7 @@ namespace _2.BusinessLayer.Services
             AuditActions.RecuperacionSolicitada, AuditActions.PasswordRestablecida, AuditActions.AccesoDenegado,
             AuditActions.UsuarioCreado, AuditActions.UsuarioEditado, AuditActions.UsuarioActivado,
             AuditActions.UsuarioDesactivado, AuditActions.EnlacePasswordEnviado, AuditActions.SesionesCerradas,
+            AuditActions.CuentaBloqueada, AuditActions.UsuarioDesbloqueado,
         };
 
         private const int MaxPageSize = 100;

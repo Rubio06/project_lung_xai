@@ -5,6 +5,8 @@ using _3.DataLayer.Entities;
 using _3.DataLayer.Interface;
 using _3.DataLayer.Repositories;
 using _4.Common.Constants;
+using _4.Common.Exceptions;
+using Microsoft.Extensions.Configuration;
 using BCrypt.Net;
 
 namespace _2.BusinessLayer.Services
@@ -15,11 +17,17 @@ namespace _2.BusinessLayer.Services
         private readonly JwtBL _jwtService;
         private readonly IAuditService _audit;
 
-        public AuthBL(IAuthDL uniqueUserDL, JwtBL jwtService, IAuditService audit)
+        // Bloqueo por intentos fallidos (appsettings: Lockout:MaxAttempts y Lockout:Minutes)
+        private readonly int _maxAttempts;
+        private readonly int _lockMinutes;
+
+        public AuthBL(IAuthDL uniqueUserDL, JwtBL jwtService, IAuditService audit, IConfiguration configuration)
         {
             _uniqueUserDL = uniqueUserDL;
             _jwtService = jwtService;
             _audit = audit;
+            _maxAttempts = Math.Max(1, int.TryParse(configuration["Lockout:MaxAttempts"], out var max) ? max : 5);
+            _lockMinutes = Math.Max(1, int.TryParse(configuration["Lockout:Minutes"], out var min) ? min : 15);
         }
 
 
@@ -55,14 +63,34 @@ namespace _2.BusinessLayer.Services
                 return null;
             }
 
+            // Cuenta bloqueada: ni siquiera se comprueba la contrasena (asi no se puede seguir probando)
+            if (user.is_locked)
+            {
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.LoginFallido, false,
+                    detail: "Intento con la cuenta bloqueada", actorId: user.cod_user, actorUsername: user.username);
+                throw new AccountLockedException(MinutesLeft(user.lock_seconds_left));
+            }
+
             bool valido = BCrypt.Net.BCrypt.Verify(
                 password,
                 user.password_hash);
 
             if (!valido)
             {
+                var (attempts, locked) = await _uniqueUserDL.RegisterLoginFailureAsync(user.cod_user, _maxAttempts, _lockMinutes);
+
+                if (locked)
+                {
+                    await _audit.LogAsync(AuditCategories.Acceso, AuditActions.CuentaBloqueada, false,
+                        "UNIQUE_USER", user.cod_user.ToString(),
+                        $"{_maxAttempts} contraseñas incorrectas seguidas · bloqueada {_lockMinutes} minutos",
+                        actorId: user.cod_user, actorUsername: user.username);
+                    throw new AccountLockedException(_lockMinutes);
+                }
+
                 await _audit.LogAsync(AuditCategories.Acceso, AuditActions.LoginFallido, false,
-                    detail: "Contraseña incorrecta", actorId: user.cod_user, actorUsername: user.username);
+                    detail: $"Contraseña incorrecta · intento {attempts} de {_maxAttempts}",
+                    actorId: user.cod_user, actorUsername: user.username);
                 return null;
             }
 
@@ -75,10 +103,14 @@ namespace _2.BusinessLayer.Services
                 return null;
             }
 
+            await _uniqueUserDL.RegisterLoginSuccessAsync(user.cod_user);
             await _audit.LogAsync(AuditCategories.Acceso, AuditActions.LoginOk, true,
                 actorId: user.cod_user, actorUsername: user.username);
             return user;
         }
+
+        // Minutos restantes redondeados hacia arriba, sin pasar del maximo configurado
+        private int MinutesLeft(int seconds) => Math.Clamp((int)Math.Ceiling(seconds / 60.0), 1, _lockMinutes);
 
         public async Task<bool> ResetPasswordAsync(int cod_user, string newPassword)
         {
