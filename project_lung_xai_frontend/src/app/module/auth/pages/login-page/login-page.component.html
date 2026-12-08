@@ -173,17 +173,18 @@
                 } @else {
                     <!-- Recovery Success State -->
                     <div class="recover-success-panel animate-fade-in text-center py-2">
-                        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-sm">
+                        <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-[#e0e9f5] text-[#1d4e89] flex items-center justify-center shadow-sm">
                             <app-icons name="mail" klass="h-7 w-7" [strokeWidth]="2" />
                         </div>
-                        <h3 class="text-lg font-bold text-[#0f1e3d] mb-1">¡Correo enviado!</h3>
+                        <h3 class="text-lg font-bold text-[#0f1e3d] mb-1">Revisa tu correo</h3>
                         <p class="text-sm text-[#64748b] mb-3">
-                            Hemos enviado las instrucciones para restablecer tu contraseña a:
+                            Si existe una cuenta con este correo, te enviamos las instrucciones para restablecer tu contraseña:
                         </p>
                         <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl mb-4 text-center">
                             <span class="font-semibold text-[#1d4e89] text-sm break-all">{{ sentEmail() }}</span>
                         </div>
                         <p class="text-xs text-base-content/60 mb-5">
+                            El enlace vence en 30 minutos y sirve una sola vez.
                             ¿No lo encuentras? Revisa tu carpeta de spam o correo no deseado.
                         </p>
                         <div class="space-y-2">

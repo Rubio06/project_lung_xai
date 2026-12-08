@@ -111,6 +111,8 @@ namespace _2.BusinessLayer.Service
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.cod_user.ToString()),
+                // Version de sesion: el enlace deja de valer en cuanto se usa (la version sube)
+                new Claim(SessionClaims.Version, user.session_version.ToString()),
                 new Claim("purpose", "password_reset")
             };
 

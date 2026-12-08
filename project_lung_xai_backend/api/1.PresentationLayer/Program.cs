@@ -238,6 +238,22 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+// Cabeceras de seguridad en todas las respuestas de la API
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";      // el navegador no "adivina" el tipo de contenido
+    headers["X-Frame-Options"] = "DENY";                 // no se puede incrustar en iframes (clickjacking)
+    headers["Referrer-Policy"] = "no-referrer";
+    headers["Cross-Origin-Opener-Policy"] = "same-origin";
+    // Las respuestas llevan datos personales y tokens: que no queden en cache
+    headers["Cache-Control"] = "no-store";
+    // La API solo devuelve JSON: no carga scripts ni nada. Swagger (solo en Development) si los necesita.
+    if (!app.Environment.IsDevelopment())
+        headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+    await next();
+});
+
 app.UseRouting();
 
 app.UseStaticFiles();

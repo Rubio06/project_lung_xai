@@ -11,6 +11,7 @@ using _4.Common.Wappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -26,10 +27,16 @@ namespace _1.PresentationLayer.Controllers
         private readonly IConfiguration _configuration;
         private readonly JwtBL _jwtBL;
         private readonly IAuditService _audit;
+        private readonly ILogger<AuthController> _logger;
+
+        // Misma respuesta exista o no el correo: asi no se puede averiguar que correos estan registrados
+        private const string RecoverGenericMessage =
+            "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada y el correo no deseado.";
 
         public AuthController(IAuthBL uniqueUserBL, IEmailService emailService, IConfiguration configuration, JwtBL jwtBL,
-                              IAuditService audit)
+                              IAuditService audit, ILogger<AuthController> logger)
         {
+            _logger = logger;
             _uniqueUserBL = uniqueUserBL;
             _emailService = emailService;
             _configuration = configuration;
@@ -106,8 +113,7 @@ namespace _1.PresentationLayer.Controllers
             {
                 await _audit.LogAsync(AuditCategories.Acceso, AuditActions.RecuperacionSolicitada, false,
                     detail: "Correo no registrado o usuario inactivo", actorUsername: cleanEmail);
-                return NotFound(
-                    new ApiResponse<object>(2, "No se encontro ningun usuario asociado a este correo electronico"));
+                return Ok(new ApiResponse<object>(1, RecoverGenericMessage));
             }
 
             var token = _jwtBL.GeneratePasswordResetToken(user, 30);
@@ -124,18 +130,16 @@ namespace _1.PresentationLayer.Controllers
                     "UNIQUE_USER", user.cod_user.ToString(), "Correo de recuperación enviado",
                     actorId: user.cod_user, actorUsername: user.username);
 
-                return Ok(new ApiResponse<object>(
-                    1,
-                    "Correo de recuperacion enviado exitosamente. Revisa tu bandeja de entrada."));
+                return Ok(new ApiResponse<object>(1, RecoverGenericMessage));
             }
             catch (Exception ex)
             {
+                // El detalle queda en el log del servidor y en la auditoria, nunca en la respuesta
+                _logger.LogError(ex, "No se pudo enviar el correo de recuperacion al usuario {CodUser}", user.cod_user);
                 await _audit.LogAsync(AuditCategories.Acceso, AuditActions.RecuperacionSolicitada, false,
-                    "UNIQUE_USER", user.cod_user.ToString(), "No se pudo enviar el correo de recuperación",
+                    "UNIQUE_USER", user.cod_user.ToString(), "No se pudo enviar el correo de recuperación (ver log del servidor)",
                     actorId: user.cod_user, actorUsername: user.username);
-                return StatusCode(500, new ApiResponse<object>(
-                    0,
-                    $"Error al enviar el correo: {ex.Message}"));
+                return Ok(new ApiResponse<object>(1, RecoverGenericMessage));
             }
         }
 
@@ -169,6 +173,19 @@ namespace _1.PresentationLayer.Controllers
             {
                 return BadRequest(
                     new ApiResponse<object>(2, "Token de usuario invalido"));
+            }
+
+            // Enlace de un solo uso: lleva la version de sesion del momento en que se envio.
+            // Al cambiar la contrasena (o si un administrador cierra sus sesiones) la version sube
+            // y el enlace deja de servir.
+            var linkUser = await _uniqueUserBL.GetByIdAsync(codUser);
+            if (linkUser == null || linkUser.state != UserStates.Activo ||
+                principal.FindFirstValue(SessionClaims.Version) != linkUser.session_version.ToString())
+            {
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.PasswordRestablecida, false,
+                    "UNIQUE_USER", codUser.ToString(), "Enlace ya usado o anulado", actorId: codUser);
+                return BadRequest(new ApiResponse<object>(2,
+                    "Este enlace ya fue usado o dejó de ser válido. Solicita uno nuevo."));
             }
 
             var success = await _uniqueUserBL.ResetPasswordAsync(codUser, request.newPassword);
