@@ -48,6 +48,12 @@ builder.Services.AddScoped<IAuthBL, AuthBL>();
 builder.Services.AddScoped<IHomeDL>(u => new HomeDL(sqlString!));
 builder.Services.AddScoped<IHomeBL, HomeBL>();
 
+// Auditoria: el contexto (usuario, IP) sale del HttpContext de la peticion
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IAuditContext, HttpAuditContext>();
+builder.Services.AddScoped<IAuditDL>(u => new AuditDL(sqlString!));
+builder.Services.AddScoped<IAuditService, AuditService>();
+
 builder.Services.AddScoped<IUserDL>(u => new UserDL(sqlString!));
 builder.Services.AddScoped<IUserBL, UserBL>();
 
@@ -76,6 +82,46 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtAudience,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
         RoleClaimType = System.Security.Claims.ClaimTypes.Role
+    };
+
+    // Cada peticion con token se comprueba contra la base de datos. El token deja de valer si:
+    //  - el usuario ya no existe o fue desactivado,
+    //  - un administrador cerro sus sesiones (o cambio la contrasena): session_version distinto,
+    //  - le cambiaron el rol (el token lleva el rol antiguo).
+    // Asi un token robado se puede invalidar al momento, sin esperar a que caduque.
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var principal = context.Principal!;
+            var services = context.HttpContext.RequestServices;
+
+            string? reason = null;
+            if (!int.TryParse(principal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var codUser) ||
+                !int.TryParse(principal.FindFirst(SessionClaims.Version)?.Value, out var tokenVersion))
+            {
+                reason = "Token sin datos de sesión";
+            }
+            else
+            {
+                var user = await services.GetRequiredService<IAuthBL>().GetByIdAsync(codUser);
+                if (user == null) reason = "El usuario ya no existe";
+                else if (user.state != UserStates.Activo) reason = "Usuario inactivo";
+                else if (user.session_version != tokenVersion) reason = "Sesión cerrada por un administrador o por cambio de contraseña";
+                else if (principal.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value != user.cod_role.ToString())
+                    reason = "El rol del usuario cambió";
+            }
+
+            if (reason != null)
+            {
+                await services.GetRequiredService<IAuditService>().LogAsync(
+                    AuditCategories.Acceso, AuditActions.AccesoDenegado, false,
+                    detail: $"Sesión rechazada: {reason} · {context.Request.Method} {context.Request.Path}",
+                    actorId: codUser > 0 ? codUser : null,
+                    actorUsername: principal.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value);
+                context.Fail(reason);
+            }
+        }
     };
 });
 

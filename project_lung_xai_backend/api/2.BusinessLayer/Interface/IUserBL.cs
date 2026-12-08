@@ -22,5 +22,8 @@ namespace _2.BusinessLayer.Interface
 
         /// <summary>Envia al usuario un enlace para que elija su nueva contrasena.</summary>
         Task SendPasswordResetAsync(int cod_user);
+
+        /// <summary>Cierra todas las sesiones abiertas del usuario (no se permite sobre uno mismo).</summary>
+        Task RevokeSessionsAsync(int cod_user, int currentUserId);
     }
 }

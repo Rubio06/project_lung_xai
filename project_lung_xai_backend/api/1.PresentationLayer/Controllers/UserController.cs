@@ -80,5 +80,13 @@ namespace _1.PresentationLayer.Controllers
             await _userBL.SendPasswordResetAsync(cod_user);
             return Ok(new ApiResponse<object>(1, "Se envió al usuario un enlace para establecer su contraseña."));
         }
+
+        /// <summary>Cierra todas las sesiones abiertas del usuario (por ejemplo, ante un acceso sospechoso).</summary>
+        [HttpPost("{cod_user:int}/revoke-sessions")]
+        public async Task<IActionResult> RevokeSessions(int cod_user)
+        {
+            await _userBL.RevokeSessionsAsync(cod_user, CurrentUserId);
+            return Ok(new ApiResponse<object>(1, "Se cerraron todas las sesiones del usuario."));
+        }
     }
 }

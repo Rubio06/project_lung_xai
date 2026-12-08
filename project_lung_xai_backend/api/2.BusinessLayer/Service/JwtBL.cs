@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using _2.BusinessLayer.Service;
 using Microsoft.Extensions.Configuration;
+using _4.Common.Constants;
 
 namespace _2.BusinessLayer.Service
 {
@@ -27,7 +28,9 @@ namespace _2.BusinessLayer.Service
             {
                 new Claim(ClaimTypes.NameIdentifier, user.cod_user.ToString()),
                 new Claim(ClaimTypes.Name, user.username),
-                new Claim(ClaimTypes.Role, user.cod_role.ToString())
+                new Claim(ClaimTypes.Role, user.cod_role.ToString()),
+                // Version de sesion: si el administrador cierra las sesiones, deja de coincidir
+                new Claim(SessionClaims.Version, user.session_version.ToString())
             };
 
             var key = new SymmetricSecurityKey(

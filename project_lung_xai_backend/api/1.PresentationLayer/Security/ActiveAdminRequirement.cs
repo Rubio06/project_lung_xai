@@ -16,28 +16,39 @@ namespace _1.PresentationLayer.Security
     public class ActiveAdminHandler : AuthorizationHandler<ActiveAdminRequirement>
     {
         private readonly IAuthBL _authBL;
+        private readonly IAuditService _audit;
+        private readonly IAuditContext _auditContext;
 
-        public ActiveAdminHandler(IAuthBL authBL)
+        public ActiveAdminHandler(IAuthBL authBL, IAuditService audit, IAuditContext auditContext)
         {
             _authBL = authBL;
+            _audit = audit;
+            _auditContext = auditContext;
         }
 
         protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, ActiveAdminRequirement requirement)
         {
-            if (!context.User.IsInRole(Roles.Administrador))
+            // Sin sesion valida no se registra nada: eso ya es un 401 normal
+            if (context.User.Identity?.IsAuthenticated != true)
                 return;
 
-            if (!int.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var codUser))
-                return;
-
-            var user = await _authBL.GetByIdAsync(codUser);
-
-            if (user != null &&
-                user.state == UserStates.Activo &&
-                user.cod_role == Roles.AdministradorId)
+            if (context.User.IsInRole(Roles.Administrador) &&
+                int.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var codUser))
             {
-                context.Succeed(requirement);
+                var user = await _authBL.GetByIdAsync(codUser);
+
+                if (user != null &&
+                    user.state == UserStates.Activo &&
+                    user.cod_role == Roles.AdministradorId)
+                {
+                    context.Succeed(requirement);
+                    return;
+                }
             }
+
+            // Usuario con sesion que intenta entrar a una funcion de administracion
+            await _audit.LogAsync(AuditCategories.Acceso, AuditActions.AccesoDenegado, false,
+                detail: $"Intento de acceso sin permisos de administrador: {_auditContext.Request}");
         }
     }
 }

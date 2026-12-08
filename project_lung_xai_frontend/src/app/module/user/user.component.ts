@@ -284,6 +284,22 @@ export class UserComponent implements OnInit {
         });
     }
 
+    /** Expulsa al usuario de todos sus dispositivos (ante un acceso sospechoso) */
+    async revokeSessions(user: User): Promise<void> {
+        const confirmed = await AlertUtils.confirm(
+            '¿Cerrar todas sus sesiones?',
+            `${user.name} ${user.first_name} será desconectado de inmediato en todos sus dispositivos y tendrá que volver a iniciar sesión.`,
+            'Sí, cerrar sesiones',
+            'Cancelar',
+        );
+        if (!confirmed) return;
+
+        this.userService.revokeSessions(user.cod_user).subscribe({
+            next: (resp) => AlertUtils.toast('success', resp.message),
+            error: (err: HttpErrorResponse) => AlertUtils.toast('error', this.errorMessage(err)),
+        });
+    }
+
     /** Colores del avatar segun el rol del usuario */
     avatar(user: Pick<User, 'cod_role'>): AvatarColors {
         return AVATAR_BY_ROLE[user.cod_role] ?? AVATAR_DEFAULT;

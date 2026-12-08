@@ -14,5 +14,7 @@ namespace _3.DataLayer.Entities
         public string photo_url { get; set; } = string.Empty;
         public string password_hash { get; set; } = string.Empty;
         public string name_role { get; set; } = string.Empty;
+        /// <summary>Se compara con el claim "sv" del token; si cambia, las sesiones abiertas dejan de valer.</summary>
+        public int session_version { get; set; }
     }
 }

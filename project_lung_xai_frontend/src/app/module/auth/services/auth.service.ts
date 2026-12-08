@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { User } from '../interfaces/auth.interface';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
+import { catchError, map, Observable, of, tap, throwError, timeout } from 'rxjs';
 import { environment } from '@environments/environment';
 import { authResponse, UserResponse } from '../interfaces/auth-response.interface';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -87,6 +87,18 @@ export class AuthService {
         }).pipe(
             map((resp) => resp.success === 1 && this.handleAuthSuccess(resp)),
             catchError((err) => this.handleAuthError(err))
+        );
+    }
+
+    /**
+     * Cierre de sesion iniciado por el usuario: avisa al backend (queda en la auditoria)
+     * y luego borra la sesion local. Si el backend no responde, la sesion se cierra igual.
+     */
+    public signOut(): Observable<void> {
+        return this.http.post(`${this.env}system/auth/logout`, {}).pipe(
+            timeout(4000),
+            catchError(() => of(null)),
+            map(() => this.logout()),
         );
     }
 

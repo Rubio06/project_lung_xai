@@ -29,7 +29,6 @@ export class LogoutComponent {
             return;
         }
 
-        this.authService.logout();
-        this.router.navigate(['/auth/login']);
+        this.authService.signOut().subscribe(() => this.router.navigate(['/auth/login']));
     }
 }

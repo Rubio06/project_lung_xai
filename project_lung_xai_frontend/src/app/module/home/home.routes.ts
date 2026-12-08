@@ -8,6 +8,7 @@ import { PatientComponent } from "../patient/patient.component";
 import { StadisticComponent } from "../stadistic/stadistic.component";
 import { UserComponent } from "../user/user.component";
 import { AdminGuard } from "../../core/guards/admin.guard";
+import { AuditComponent } from "../audit/audit.component";
 
 
 export const homeRoutes: Routes = [
@@ -42,6 +43,12 @@ export const homeRoutes: Routes = [
                 // Solo Administrador (el backend lo vuelve a comprobar en cada peticion)
                 path: 'users',
                 component: UserComponent,
+                canMatch: [AdminGuard],
+            },
+            {
+                // Solo Administrador, solo lectura
+                path: 'audit',
+                component: AuditComponent,
                 canMatch: [AdminGuard],
             },
             // {

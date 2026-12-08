@@ -23,14 +23,20 @@ namespace _2.BusinessLayer.Services
         private readonly JwtBL _jwtBL;
         private readonly IEmailService _emailService;
         private readonly IConfiguration _configuration;
+        private readonly IAuditService _audit;
 
-        public UserBL(IUserDL userDL, IAuthDL authDL, JwtBL jwtBL, IEmailService emailService, IConfiguration configuration)
+        // Tabla afectada, para AUDIT_LOG.entity
+        private const string Entity = "UNIQUE_USER";
+
+        public UserBL(IUserDL userDL, IAuthDL authDL, JwtBL jwtBL, IEmailService emailService,
+                      IConfiguration configuration, IAuditService audit)
         {
             _userDL = userDL;
             _authDL = authDL;
             _jwtBL = jwtBL;
             _emailService = emailService;
             _configuration = configuration;
+            _audit = audit;
         }
 
         public Task<List<UserEntities>> GetAllAsync() => _userDL.GetAllAsync();
@@ -60,6 +66,10 @@ namespace _2.BusinessLayer.Services
 
             var result = await _userDL.InsertAsync(user);
             ThrowIfError(result);
+
+            var roleName = await RoleNameAsync(user.cod_role);
+            await _audit.LogAsync(AuditCategories.Usuarios, AuditActions.UsuarioCreado, true, Entity, result.ToString(),
+                $"Usuario {user.username} · {user.name} {user.first_name} · Rol {roleName}");
             return result;
         }
 
@@ -81,7 +91,25 @@ namespace _2.BusinessLayer.Services
             if (cod_user == currentUserId && cod_role != Roles.AdministradorId)
                 throw new BusinessException("No puedes cambiar tu propio rol de Administrador.");
 
+            // Datos anteriores, para registrar que cambio
+            var before = await _authDL.GetByIdAsync(cod_user);
+
             ThrowIfError(await _userDL.UpdateAsync(user));
+
+            var changes = new List<string>();
+            if (before != null)
+            {
+                if (before.name != user.name) changes.Add($"Nombre: {before.name} → {user.name}");
+                if (before.first_name != user.first_name) changes.Add($"Apellidos: {before.first_name} → {user.first_name}");
+                if (!string.Equals(before.email, user.email, StringComparison.OrdinalIgnoreCase))
+                    changes.Add($"Correo: {before.email} → {user.email}");
+                if (before.cod_role != user.cod_role)
+                    changes.Add($"Rol: {before.name_role} → {await RoleNameAsync(user.cod_role)}");
+            }
+
+            var target = before?.username ?? $"#{cod_user}";
+            await _audit.LogAsync(AuditCategories.Usuarios, AuditActions.UsuarioEditado, true, Entity, cod_user.ToString(),
+                changes.Count == 0 ? $"Usuario {target} · sin cambios" : $"Usuario {target} · {string.Join("; ", changes)}");
         }
 
         public async Task ChangeStateAsync(int cod_user, bool active, int currentUserId)
@@ -91,6 +119,11 @@ namespace _2.BusinessLayer.Services
 
             var state = active ? UserStates.Activo : UserStates.Inactivo;
             ThrowIfError(await _userDL.UpdateStateAsync(cod_user, state));
+
+            var target = (await _authDL.GetByIdAsync(cod_user))?.username ?? $"#{cod_user}";
+            await _audit.LogAsync(AuditCategories.Usuarios,
+                active ? AuditActions.UsuarioActivado : AuditActions.UsuarioDesactivado,
+                true, Entity, cod_user.ToString(), $"Usuario {target}");
         }
 
         public async Task SendPasswordResetAsync(int cod_user)
@@ -109,7 +142,37 @@ namespace _2.BusinessLayer.Services
             var resetLink = $"{frontendUrl}/auth/reset-password?token={Uri.EscapeDataString(token)}";
             var displayName = !string.IsNullOrWhiteSpace(user.name) ? user.name : user.username;
 
-            await _emailService.SendPasswordResetEmailAsync(user.email, displayName, resetLink);
+            try
+            {
+                await _emailService.SendPasswordResetEmailAsync(user.email, displayName, resetLink);
+            }
+            catch
+            {
+                await _audit.LogAsync(AuditCategories.Usuarios, AuditActions.EnlacePasswordEnviado, false,
+                    Entity, cod_user.ToString(), $"Usuario {user.username} · no se pudo enviar el correo");
+                throw;
+            }
+
+            await _audit.LogAsync(AuditCategories.Usuarios, AuditActions.EnlacePasswordEnviado, true,
+                Entity, cod_user.ToString(), $"Usuario {user.username}");
+        }
+
+        public async Task RevokeSessionsAsync(int cod_user, int currentUserId)
+        {
+            if (cod_user == currentUserId)
+                throw new BusinessException("Para cerrar tu propia sesión usa la opción \"Cerrar sesión\" del menú.");
+
+            ThrowIfError(await _authDL.RevokeSessionsAsync(cod_user));
+
+            var target = (await _authDL.GetByIdAsync(cod_user))?.username ?? $"#{cod_user}";
+            await _audit.LogAsync(AuditCategories.Usuarios, AuditActions.SesionesCerradas, true, Entity, cod_user.ToString(),
+                $"Usuario {target} · se cerraron todas sus sesiones abiertas");
+        }
+
+        private async Task<string> RoleNameAsync(int cod_role)
+        {
+            var roles = await _userDL.GetRolesAsync();
+            return roles.FirstOrDefault(r => r.cod_role == cod_role)?.name ?? $"#{cod_role}";
         }
 
         // ----------------------------------------------------------------- validaciones

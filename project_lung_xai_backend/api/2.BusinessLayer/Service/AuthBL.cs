@@ -13,12 +13,13 @@ namespace _2.BusinessLayer.Services
     {
         private readonly IAuthDL _uniqueUserDL;
         private readonly JwtBL _jwtService;
+        private readonly IAuditService _audit;
 
-        public AuthBL(IAuthDL uniqueUserDL, JwtBL jwtService)
+        public AuthBL(IAuthDL uniqueUserDL, JwtBL jwtService, IAuditService audit)
         {
             _uniqueUserDL = uniqueUserDL;
-            
             _jwtService = jwtService;
+            _audit = audit;
         }
 
 
@@ -45,21 +46,37 @@ namespace _2.BusinessLayer.Services
         {
             var user = await _uniqueUserDL.GetAllWhereAsync(username);
 
+            // Auditoria: el motivo real del fallo queda registrado, pero al cliente
+            // siempre se le responde el mismo mensaje generico.
             if (user == null)
+            {
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.LoginFallido, false,
+                    detail: "Usuario o correo no registrado", actorUsername: username);
                 return null;
+            }
 
             bool valido = BCrypt.Net.BCrypt.Verify(
                 password,
                 user.password_hash);
 
             if (!valido)
+            {
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.LoginFallido, false,
+                    detail: "Contraseña incorrecta", actorId: user.cod_user, actorUsername: user.username);
                 return null;
+            }
 
             // Usuario desactivado por el administrador: no puede iniciar sesion.
             // Se devuelve el mismo mensaje generico que con una contrasena incorrecta.
             if (user.state != UserStates.Activo)
+            {
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.LoginFallido, false,
+                    detail: "Usuario inactivo", actorId: user.cod_user, actorUsername: user.username);
                 return null;
+            }
 
+            await _audit.LogAsync(AuditCategories.Acceso, AuditActions.LoginOk, true,
+                actorId: user.cod_user, actorUsername: user.username);
             return user;
         }
 

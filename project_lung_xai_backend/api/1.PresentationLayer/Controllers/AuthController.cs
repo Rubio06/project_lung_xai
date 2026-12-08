@@ -20,13 +20,16 @@ namespace _1.PresentationLayer.Controllers
         private readonly IEmailService _emailService;
         private readonly IConfiguration _configuration;
         private readonly JwtBL _jwtBL;
+        private readonly IAuditService _audit;
 
-        public AuthController(IAuthBL uniqueUserBL, IEmailService emailService, IConfiguration configuration, JwtBL jwtBL)
+        public AuthController(IAuthBL uniqueUserBL, IEmailService emailService, IConfiguration configuration, JwtBL jwtBL,
+                              IAuditService audit)
         {
             _uniqueUserBL = uniqueUserBL;
             _emailService = emailService;
             _configuration = configuration;
             _jwtBL = jwtBL;
+            _audit = audit;
         }
 
         [AllowAnonymous]
@@ -78,6 +81,8 @@ namespace _1.PresentationLayer.Controllers
 
             if (user == null)
             {
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.RecuperacionSolicitada, false,
+                    detail: "Correo no registrado o usuario inactivo", actorUsername: cleanEmail);
                 return NotFound(
                     new ApiResponse<object>(2, "No se encontro ningun usuario asociado a este correo electronico"));
             }
@@ -92,12 +97,19 @@ namespace _1.PresentationLayer.Controllers
                 var targetEmail = !string.IsNullOrWhiteSpace(user.email) ? user.email : cleanEmail;
                 await _emailService.SendPasswordResetEmailAsync(targetEmail, displayName, resetLink);
 
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.RecuperacionSolicitada, true,
+                    "UNIQUE_USER", user.cod_user.ToString(), "Correo de recuperación enviado",
+                    actorId: user.cod_user, actorUsername: user.username);
+
                 return Ok(new ApiResponse<object>(
                     1,
                     "Correo de recuperacion enviado exitosamente. Revisa tu bandeja de entrada."));
             }
             catch (Exception ex)
             {
+                await _audit.LogAsync(AuditCategories.Acceso, AuditActions.RecuperacionSolicitada, false,
+                    "UNIQUE_USER", user.cod_user.ToString(), "No se pudo enviar el correo de recuperación",
+                    actorId: user.cod_user, actorUsername: user.username);
                 return StatusCode(500, new ApiResponse<object>(
                     0,
                     $"Error al enviar el correo: {ex.Message}"));
@@ -136,6 +148,9 @@ namespace _1.PresentationLayer.Controllers
             }
 
             var success = await _uniqueUserBL.ResetPasswordAsync(codUser, request.newPassword);
+            await _audit.LogAsync(AuditCategories.Acceso, AuditActions.PasswordRestablecida, success,
+                "UNIQUE_USER", codUser.ToString(), success ? "Contraseña cambiada con el enlace" : "No se pudo actualizar",
+                actorId: codUser);
             if (!success)
             {
                 return StatusCode(500,
@@ -145,6 +160,18 @@ namespace _1.PresentationLayer.Controllers
             return Ok(new ApiResponse<object>(
                 1,
                 "Tu contrasenia ha sido actualizada con exito. Ya puedes iniciar sesion con tu nueva contrasenia."));
+        }
+
+        /// <summary>
+        /// Solo registra el cierre de sesion en la auditoria. El token es JWT (sin estado):
+        /// quien cierra la sesion de verdad es el frontend al borrarlo.
+        /// </summary>
+        [Authorize]
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            await _audit.LogAsync(AuditCategories.Acceso, AuditActions.Logout, true);
+            return Ok(new ApiResponse<object>(1, "Sesion cerrada"));
         }
 
         [AllowAnonymous]

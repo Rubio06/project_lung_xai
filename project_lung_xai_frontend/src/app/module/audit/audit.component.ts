@@ -1,0 +1,200 @@
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, Subject, switchMap, timer } from 'rxjs';
+import { AuditService } from './services/audit.service';
+import {
+    AUDIT_ACTIONS,
+    AUDIT_CATEGORIES,
+    AuditCategory,
+    AuditEvent,
+    AuditFilters,
+    AuditPage,
+} from './interfaces/audit.interface';
+import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
+
+const ACTION_ICONS: Record<string, string> = {
+    LOGIN_OK: 'M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3',
+    LOGIN_FALLIDO: 'M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',
+    LOGOUT: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
+    RECUPERACION_SOLICITADA: 'M4 6h16v12H4zM4 7l8 6 8-6',
+    PASSWORD_RESTABLECIDA: 'M15 7a4 4 0 11-3.9 5H3v3h3v3h3v-3h2.1A4 4 0 0115 7z',
+    ACCESO_DENEGADO: 'M12 3L4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3zM9.5 9.5l5 5M14.5 9.5l-5 5',
+    USUARIO_CREADO: 'M15 19a6 6 0 00-12 0M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M16 11h6',
+    USUARIO_EDITADO: 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z',
+    USUARIO_ACTIVADO: 'M12 2v10M18.4 6.6a9 9 0 11-12.8 0',
+    USUARIO_DESACTIVADO: 'M12 2v10M18.4 6.6a9 9 0 11-12.8 0',
+    ENLACE_PASSWORD_ENVIADO: 'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',
+    SESIONES_CERRADAS: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
+};
+
+const EMPTY_FILTERS: AuditFilters = {
+    search: '',
+    category: '',
+    action: '',
+    success: '',
+    date_from: '',
+    date_to: '',
+};
+
+@Component({
+    selector: 'app-audit',
+    imports: [DatePipe, PaginationComponent],
+    templateUrl: './audit.component.html',
+    styles: `
+        /* Entrada suave de las filas al cargar */
+        .lx-audit-row { animation: lx-row-in 0.35s ease-out both; }
+        @keyframes lx-row-in { from { opacity: 0; transform: translateY(4px); } }
+
+        /* Barra de carga que recorre el borde superior */
+        .lx-audit-loading { animation: lx-loading 1.1s ease-in-out infinite; }
+        @keyframes lx-loading { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lx-audit-row, .lx-audit-loading { animation: none; }
+        }
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AuditComponent implements OnInit {
+    private auditService = inject(AuditService);
+    private destroyRef = inject(DestroyRef);
+
+    readonly categories = AUDIT_CATEGORIES;
+
+    filters = signal<AuditFilters>({ ...EMPTY_FILTERS });
+    page = signal(1);
+    pageSize = signal(20);
+
+    events = signal<AuditEvent[]>([]);
+    total = signal(0);
+    isLoading = signal(false);
+    loadError = signal<string | null>(null);
+    expandedId = signal<number | null>(null);
+
+    /** Acciones del select: solo las de la categoria elegida */
+    actions = computed(() => {
+        const category = this.filters().category;
+        return category ? AUDIT_ACTIONS.filter((a) => a.category === category) : AUDIT_ACTIONS;
+    });
+
+    hasFilters = computed(() => Object.values(this.filters()).some((v) => v !== ''));
+
+    /** Cada peticion pasa por aqui (valor = espera en ms) */
+    private load$ = new Subject<number>();
+
+    ngOnInit(): void {
+        this.load$
+            .pipe(
+                // timer: espera para la busqueda mientras se escribe; switchMap descarta respuestas viejas
+                switchMap((delay) =>
+                    timer(delay).pipe(
+                        switchMap(() => this.auditService.getEvents(this.filters(), this.page(), this.pageSize())),
+                        catchError((err: HttpErrorResponse) => {
+                            this.loadError.set(err.error?.message ?? 'No se pudo cargar la auditoría.');
+                            return of<AuditPage | null>(null);
+                        }),
+                    ),
+                ),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe((result) => {
+                this.isLoading.set(false);
+                if (!result) return;
+                this.events.set(result.items);
+                this.total.set(result.total);
+            });
+
+        this.reload();
+    }
+
+    reload(delay = 0): void {
+        this.isLoading.set(true);
+        this.loadError.set(null);
+        this.load$.next(delay);
+    }
+
+    setFilter<K extends keyof AuditFilters>(key: K, value: AuditFilters[K]): void {
+        this.filters.update((f) => {
+            const next = { ...f, [key]: value };
+            // Si la accion elegida no pertenece a la nueva categoria, se limpia
+            if (key === 'category' && next.action && !AUDIT_ACTIONS.some((a) => a.value === next.action && a.category === value)) {
+                next.action = '';
+            }
+            return next;
+        });
+        this.page.set(1);
+        this.reload(key === 'search' ? 350 : 0);
+    }
+
+    clearFilters(): void {
+        this.filters.set({ ...EMPTY_FILTERS });
+        this.page.set(1);
+        this.reload();
+    }
+
+    changePage(page: number): void {
+        this.page.set(page);
+        this.reload();
+    }
+
+    changePageSize(size: number): void {
+        this.pageSize.set(size);
+        this.page.set(1);
+        this.reload();
+    }
+
+    toggle(id: number): void {
+        this.expandedId.update((current) => (current === id ? null : id));
+    }
+
+    actionLabel(action: string): string {
+        return AUDIT_ACTIONS.find((a) => a.value === action)?.label ?? action;
+    }
+
+    categoryClass(category: AuditCategory): string {
+        return category === 'ACCESO'
+            ? 'bg-[#e0e9f5] text-[#14284f]'
+            : 'bg-[#ede7fb] text-[#5b21b6]';
+    }
+
+    /** Icono de cada accion (trazos SVG de 24x24) */
+    actionIcon(action: string): string {
+        return ACTION_ICONS[action] ?? 'M12 8v4m0 4h.01M12 3a9 9 0 100 18 9 9 0 000-18z';
+    }
+
+    initials(username: string | null): string {
+        return (username ?? '?').replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
+    }
+
+    /**
+     * Cambios de una edicion. El backend los escribe como
+     * "Usuario x · Campo: antes → despues; Campo: antes → despues".
+     */
+    changes(e: AuditEvent): { field: string; before: string; after: string }[] {
+        if (e.action !== 'USUARIO_EDITADO' || !e.detail) return [];
+        const body = e.detail.split(' · ').slice(1).join(' · ');
+        return body
+            .split('; ')
+            .map((part) => /^([^:]+):\s*(.*?)\s*→\s*(.*)$/.exec(part))
+            .filter((m): m is RegExpExecArray => m !== null)
+            .map((m) => ({ field: m[1], before: m[2] || '(vacío)', after: m[3] || '(vacío)' }));
+    }
+
+    /** Primera parte del detalle, ej. "Usuario patologo02" */
+    subject(e: AuditEvent): string {
+        return e.detail?.split(' · ')[0] ?? '';
+    }
+
+    /** Navegador legible a partir del user-agent */
+    browser(userAgent: string | null): string {
+        if (!userAgent) return '—';
+        if (/Edg\//.test(userAgent)) return 'Edge';
+        if (/OPR\//.test(userAgent)) return 'Opera';
+        if (/Chrome\//.test(userAgent)) return 'Chrome';
+        if (/Firefox\//.test(userAgent)) return 'Firefox';
+        if (/Safari\//.test(userAgent)) return 'Safari';
+        return userAgent.split(' ')[0];
+    }
+}

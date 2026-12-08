@@ -43,6 +43,7 @@ namespace _3.DataLayer.Repositories
                             password_hash = reader["password_hash"].ToString()!,
                             state = reader["state"] != DBNull.Value ? reader["state"].ToString()!.Trim() : "",
                             name_role = reader["name_role"].ToString()!,
+                            session_version = Convert.ToInt32(reader["session_version"]),
                         };
                     }
                 }
@@ -75,6 +76,7 @@ namespace _3.DataLayer.Repositories
                             cod_role = Convert.ToInt32(reader["cod_role"]),
                             password_hash = reader["password_hash"].ToString()!,
                             name_role = reader["name_role"].ToString()!,
+                            session_version = Convert.ToInt32(reader["session_version"]),
                         };
                     }
                 }
@@ -87,7 +89,7 @@ namespace _3.DataLayer.Repositories
             using (var cn = new SqlConnection(_connectionString))
             {
                 await cn.OpenAsync();
-                const string query = "UPDATE [dbo].[UNIQUE_USER] SET password_hash = @password_hash WHERE cod_user = @cod_user";
+                const string query = "UPDATE [dbo].[UNIQUE_USER] SET password_hash = @password_hash, session_version = session_version + 1 WHERE cod_user = @cod_user";
                 using var command = new SqlCommand(query, cn);
                 command.Parameters.Add("@password_hash", SqlDbType.VarChar, 255).Value = password_hash;
                 command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
@@ -95,6 +97,18 @@ namespace _3.DataLayer.Repositories
                 var rows = await command.ExecuteNonQueryAsync();
                 return rows > 0;
             }
+        }
+
+        public async Task<int> RevokeSessionsAsync(int cod_user)
+        {
+            using var cn = new SqlConnection(_connectionString);
+            await cn.OpenAsync();
+
+            using var command = new SqlCommand(StoredProcedures.SP_REVOKE_USER_SESSIONS, cn);
+            command.CommandType = CommandType.StoredProcedure;
+            command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+
+            return Convert.ToInt32(await command.ExecuteScalarAsync());
         }
     }
 }
