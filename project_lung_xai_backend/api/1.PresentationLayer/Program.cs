@@ -3,6 +3,9 @@ using _2.BusinessLayer.Service;
 using _2.BusinessLayer.Services;
 using _3.DataLayer.Interface;
 using _3.DataLayer.Repositories;
+using _1.PresentationLayer.Security;
+using _4.Common.Constants;
+using _4.Common.Wappers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
@@ -18,7 +21,21 @@ DotNetEnv.Env.NoClobber().TraversePath().Load();
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        // Los errores de validacion de los DTOs ([Required], [StringLength]...) se devuelven
+        // con el mismo formato ApiResponse que el resto de la API.
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var firstError = context.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Datos invalidos." : e.ErrorMessage)
+                .FirstOrDefault() ?? "Datos invalidos.";
+
+            return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new ApiResponse<object>(3, firstError));
+        };
+    });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -30,6 +47,9 @@ builder.Services.AddScoped<IAuthBL, AuthBL>();
 
 builder.Services.AddScoped<IHomeDL>(u => new HomeDL(sqlString!));
 builder.Services.AddScoped<IHomeBL, HomeBL>();
+
+builder.Services.AddScoped<IUserDL>(u => new UserDL(sqlString!));
+builder.Services.AddScoped<IUserBL, UserBL>();
 
 builder.Services.AddScoped<JwtBL>();
 builder.Services.AddScoped<IEmailService, EmailService>();
@@ -107,7 +127,13 @@ builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
+
+    // Endpoints de administracion: rol Administrador en el token y confirmado en la base de datos
+    options.AddPolicy(Policies.AdministradorActivo, policy => policy
+        .RequireAuthenticatedUser()
+        .AddRequirements(new ActiveAdminRequirement()));
 });
+builder.Services.AddScoped<IAuthorizationHandler, ActiveAdminHandler>();
 
 
 

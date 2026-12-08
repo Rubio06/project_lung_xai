@@ -1,0 +1,59 @@
+@if (total() > 0) {
+    <!-- @container: en espacios angostos va en dos filas; desde 640px, en una sola -->
+    <div class="@container">
+        <nav aria-label="Paginación"
+            class="flex flex-col gap-3 text-sm text-slate-600 @[640px]:flex-row @[640px]:items-center @[640px]:justify-between">
+
+            <!-- Fila 1: filas por pagina + rango -->
+            <div class="flex items-center justify-between gap-4 @[640px]:justify-start">
+                @if (pageSizeOptions().length > 1) {
+                    <label class="flex items-center gap-2">
+                        <span>Mostrar</span>
+                        <select class="select select-sm lx-input w-[76px] font-semibold"
+                            [value]="pageSize()" (change)="changePageSize($any($event.target).value)">
+                            @for (size of pageSizeOptions(); track size) {
+                                <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+                            }
+                        </select>
+                    </label>
+                }
+                <p>
+                    <span class="font-semibold text-[#0f1e3d]">{{ from() }}–{{ to() }}</span>
+                    de <span class="font-semibold text-[#0f1e3d]">{{ total() }}</span> {{ itemLabel() }}
+                </p>
+            </div>
+
+            <!-- Fila 2: botones de pagina -->
+            <div class="flex items-center justify-center gap-1">
+                <button type="button" aria-label="Página anterior"
+                    class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#1d4e89] transition hover:bg-[#e0e9f5] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white"
+                    [disabled]="page() <= 1" (click)="goTo(page() - 1)">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+                </button>
+
+                @if (compact()) {
+                    <span class="min-w-16 text-center font-semibold text-[#0f1e3d]">{{ page() }} / {{ totalPages() }}</span>
+                } @else {
+                    @for (item of items(); track item.type === 'page' ? item.value : item.key) {
+                        @if (item.type === 'page') {
+                            <button type="button" [class]="pageClass(item.value)"
+                                [attr.aria-current]="item.value === page() ? 'page' : null"
+                                [attr.aria-label]="'Página ' + item.value"
+                                (click)="goTo(item.value)">
+                                {{ item.value }}
+                            </button>
+                        } @else {
+                            <span class="px-1 text-slate-400" aria-hidden="true">…</span>
+                        }
+                    }
+                }
+
+                <button type="button" aria-label="Página siguiente"
+                    class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#1d4e89] transition hover:bg-[#e0e9f5] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white"
+                    [disabled]="page() >= totalPages()" (click)="goTo(page() + 1)">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                </button>
+            </div>
+        </nav>
+    </div>
+}

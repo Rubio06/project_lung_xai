@@ -30,6 +30,19 @@ export class AlertUtils {
         }).then((result) => result.isConfirmed);
     }
 
+    /** Aviso pequeno en la esquina que se cierra solo */
+    static toast(icon: 'success' | 'error' | 'warning' | 'info', title: string): void {
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon,
+            title,
+            showConfirmButton: false,
+            timer: 3500,
+            timerProgressBar: true,
+        });
+    }
+
     static sessionExpired(): Promise<boolean> {
         return Swal.fire({
             title: 'Sesión expirada',

@@ -108,7 +108,7 @@
                         </div>
                     }
                     <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-[#e6ebf2]"
-                        [class.bg-emerald-500]="online()" [class.bg-slate-400]="!online()"
+                        [class.bg-green-700]="online()" [class.bg-slate-400]="!online()"
                         [title]="online() ? 'En línea' : 'Desconectado'"></span>
                 </div>
 
@@ -139,8 +139,8 @@
                         <p class="font-semibold text-sm text-[#0f1e3d] truncate">{{ fullName() }}</p>
                         <p class="text-xs text-slate-500 truncate">{{ roleName() }}</p>
                         <p class="flex items-center gap-1.5 text-[11px] mt-1"
-                            [class.text-emerald-600]="online()" [class.text-slate-400]="!online()">
-                            <span class="w-1.5 h-1.5 rounded-full" [class.bg-emerald-500]="online()" [class.bg-slate-400]="!online()"></span>
+                            [class.text-green-800]="online()" [class.text-slate-400]="!online()">
+                            <span class="w-1.5 h-1.5 rounded-full" [class.bg-green-700]="online()" [class.bg-slate-400]="!online()"></span>
                             {{ online() ? 'En línea' : 'Desconectado' }}
                         </p>
                     </div>

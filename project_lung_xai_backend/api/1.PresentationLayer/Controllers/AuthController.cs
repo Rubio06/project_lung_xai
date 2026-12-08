@@ -1,6 +1,7 @@
 ﻿using _1.PresentationLayer.DTOs;
 using _2.BusinessLayer.Interface;
 using _2.BusinessLayer.Service;
+using _4.Common.Constants;
 using _4.Common.Wappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -163,6 +164,12 @@ namespace _1.PresentationLayer.Controllers
             if (user == null)
             {
                 return Unauthorized(new ApiResponse<object>(2, "Usuario no encontrado"));
+            }
+
+            // Si el administrador lo desactivo, la sesion abierta deja de ser valida
+            if (user.state != UserStates.Activo)
+            {
+                return Unauthorized(new ApiResponse<object>(2, "Usuario inactivo"));
             }
 
             var newToken = _uniqueUserBL.GenerateToken(user);

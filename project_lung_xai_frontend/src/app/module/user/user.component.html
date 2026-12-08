@@ -1,1 +1,332 @@
-<p>user works!</p>,
+<!-- Diseño "lista + detalle": lista de usuarios a la izquierda, ficha editable a la derecha -->
+<div class="flex flex-wrap items-start gap-5 p-1 text-[#0f1e3d] md:p-3">
+
+    <!-- ===================== TITULO DE LA PAGINA ===================== -->
+    <header class="relative flex w-full flex-wrap items-center gap-5 overflow-hidden rounded-2xl border border-slate-200 bg-white px-6 py-5">
+        <!-- Decoracion suave a la derecha -->
+        <span class="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-[#1d4e89]/[0.06]" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute -bottom-20 right-24 h-36 w-36 rounded-full bg-[#1d4e89]/[0.04]" aria-hidden="true"></span>
+
+        <!-- Icono de la seccion -->
+        <div class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e0e9f5] text-[#1d4e89] ring-1 ring-[#1d4e89]/10">
+            <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7" /><path d="M18.5 14.5a6.5 6.5 0 0 1 3 5.5" />
+            </svg>
+        </div>
+
+        <!-- Textos -->
+        <div class="relative min-w-0 flex-1">
+            <nav aria-label="Ruta" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <span>Administración</span>
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                <span class="text-[#1d4e89]">Usuarios</span>
+            </nav>
+            <h1 class="mt-0.5 text-[26px] font-bold leading-tight tracking-tight text-[#0f1e3d]">Usuarios</h1>
+            <p class="text-sm text-slate-500">Crea usuarios, asígnales un rol y controla su acceso al sistema.</p>
+        </div>
+
+        <!-- Datos rapidos -->
+        <div class="relative flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e0e9f5] px-3 py-1.5 text-xs font-semibold text-[#14284f]">
+                <span class="text-sm font-bold">{{ users().length }}</span> {{ users().length === 1 ? 'usuario' : 'usuarios' }}
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                <span class="text-sm font-bold">{{ roles().length }}</span> {{ roles().length === 1 ? 'rol' : 'roles' }}
+            </span>
+        </div>
+    </header>
+
+    <!-- ===================== LISTA ===================== -->
+    <section aria-label="Lista de usuarios"
+        class="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white lg:w-[400px] lg:shrink-0">
+        <div class="flex flex-col gap-3 border-b border-slate-100 p-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold">
+                    Lista de usuarios <span class="text-sm font-medium text-slate-500">· {{ users().length }}</span>
+                </h2>
+                <button type="button" aria-label="Nuevo usuario" title="Nuevo usuario"
+                    class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#1d4e89] text-white transition hover:bg-[#0f1e3d]"
+                    (click)="startCreate()">
+                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                </button>
+            </div>
+            <label class="input input-bordered lx-input flex w-full items-center gap-2">
+                <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <span class="sr-only">Buscar usuario</span>
+                <input type="search" class="grow" placeholder="Buscar usuario"
+                    [value]="search()" (input)="onSearch($any($event.target).value)" />
+            </label>
+        </div>
+
+        @if (isLoading() && users().length === 0) {
+            <div class="flex items-center justify-center gap-3 p-8 text-slate-500">
+                <span class="loading loading-spinner loading-md"></span> Cargando...
+            </div>
+        } @else if (loadError()) {
+            <div class="flex flex-col items-center gap-3 p-8 text-center">
+                <p class="text-error">{{ loadError() }}</p>
+                <button type="button" class="btn btn-sm btn-outline" (click)="loadData()">Reintentar</button>
+            </div>
+        } @else {
+            <ul class="flex flex-col gap-0.5 p-2">
+                @if (mode() === 'create') {
+                    <li class="flex items-center gap-3 rounded-xl bg-[#e0e9f5] px-3 py-2.5 shadow-[inset_3px_0_0_#1d4e89]">
+                        <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#1d4e89] text-[#1d4e89]">+</span>
+                        <span class="font-semibold">Nuevo usuario</span>
+                    </li>
+                }
+                @for (user of pagedUsers(); track user.cod_user) {
+                    <li>
+                        <button type="button" [class]="itemClass(user)"
+                            [attr.aria-current]="user.cod_user === selectedId() ? 'true' : null"
+                            (click)="selectUser(user)">
+                            <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold ring-2 ring-white"
+                                [style.background-color]="avatar(user).bg" [style.color]="avatar(user).fg">
+                                {{ initials(user) }}
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate font-semibold">{{ user.name }} {{ user.first_name }}</span>
+                                <span class="block truncate text-xs text-slate-500">{{ user.name_role }}</span>
+                            </span>
+                            @if (user.state === STATES.ACTIVO) {
+                                <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#1d4e89] ring-1 ring-[#c7d5ea]">Activo</span>
+                            } @else {
+                                <span class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Inactivo</span>
+                            }
+                        </button>
+                    </li>
+                } @empty {
+                    <li class="p-6 text-center text-sm text-slate-500">No hay usuarios que coincidan.</li>
+                }
+            </ul>
+
+            <!-- Paginacion reutilizable (shared/components/pagination) -->
+            @if (filteredUsers().length > 0) {
+                <div class="border-t border-slate-100 px-4 py-3">
+                    <app-pagination [total]="filteredUsers().length" [(pageSize)]="pageSize"
+                        [(page)]="page" itemLabel="usuarios" />
+                </div>
+            }
+        }
+    </section>
+
+    <!-- ===================== DETALLE ===================== -->
+    <section aria-label="Detalle del usuario"
+        class="min-w-0 flex-1 basis-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+        @if (mode() === 'create' || selectedUser()) {
+            <!-- Cabecera de la ficha -->
+            <div class="flex flex-wrap items-center gap-5 border-b border-slate-100 bg-slate-50 px-7 py-6">
+                @if (mode() === 'create') {
+                    <div class="flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-dashed border-[#1d4e89] text-3xl text-[#1d4e89]">+</div>
+                    <div class="min-w-[200px] flex-1">
+                        <h2 class="text-[22px] font-bold">Nuevo usuario</h2>
+                        <p class="text-sm text-slate-600">Podrá iniciar sesión con estas credenciales.</p>
+                    </div>
+                } @else if (selectedUser(); as user) {
+                    <div class="flex h-[72px] w-[72px] items-center justify-center rounded-full text-[22px] font-bold ring-4 ring-white"
+                        [style.background-color]="avatar(user).bg" [style.color]="avatar(user).fg">
+                        {{ initials(user) }}
+                    </div>
+                    <div class="min-w-[200px] flex-1">
+                        <h2 class="text-[22px] font-bold">
+                            {{ user.name }} {{ user.first_name }}
+                            @if (isSelfSelected()) {
+                                <span class="ml-1 align-middle text-sm font-medium text-slate-500">(tú)</span>
+                            }
+                        </h2>
+                        <div class="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
+                            <span class="rounded-full bg-[#e0e9f5] px-2.5 py-0.5 font-semibold text-[#14284f]">{{ user.name_role }}</span>
+                            @if (user.state === STATES.ACTIVO) {
+                                <span class="rounded-full bg-green-100 px-2.5 py-0.5 font-semibold text-green-800">Activo</span>
+                            } @else {
+                                <span class="rounded-full bg-slate-200 px-2.5 py-0.5 font-semibold text-slate-700">Inactivo</span>
+                            }
+                            <span>{{ user.username }} · Registrado el {{ user.registration_date | date: 'dd/MM/yyyy' }}</span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Formulario -->
+            <form class="grid grid-cols-1 gap-4 px-7 py-6 md:grid-cols-2" [formGroup]="userForm" (ngSubmit)="save()" novalidate>
+                @if (mode() === 'create') {
+                    <div class="flex flex-col gap-1.5 md:col-span-2">
+                        <label class="lx-field-label" for="u-username">Usuario</label>
+                        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('username')">
+                            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" /></svg>
+                            <input id="u-username" class="grow" formControlName="username" autocomplete="off" placeholder="Ej. patologo03" />
+                        </div>
+                        @if (isInvalid('username')) {
+                            <span class="text-xs text-error">4 a 50 caracteres: letras, números, punto, guion o guion bajo.</span>
+                        }
+                    </div>
+                }
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="u-name">Nombre</label>
+                    <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('name')">
+                        <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+                        <input id="u-name" class="grow" formControlName="name" autocomplete="off" placeholder="Ej. María" />
+                    </div>
+                    @if (isInvalid('name')) {
+                        <span class="text-xs text-error">Entre 2 y 100 caracteres.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="u-first-name">Apellidos</label>
+                    <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('first_name')">
+                        <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7" /><path d="M18.5 14.5a6.5 6.5 0 0 1 3 5.5" /></svg>
+                        <input id="u-first-name" class="grow" formControlName="first_name" autocomplete="off" placeholder="Ej. Pérez Gómez" />
+                    </div>
+                    @if (isInvalid('first_name')) {
+                        <span class="text-xs text-error">Entre 2 y 150 caracteres.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="u-email">Correo electrónico</label>
+                    <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('email')">
+                        <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+                        <input id="u-email" type="email" class="grow" formControlName="email" autocomplete="off" placeholder="nombre@dominio.com" />
+                    </div>
+                    @if (isInvalid('email')) {
+                        <span class="text-xs text-error">Ingresa un correo válido.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="u-role">Rol</label>
+                    <!-- Icono superpuesto: el select nativo ocupa todo el ancho y deja sitio a la izquierda -->
+                    <div class="relative w-full">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z" /></svg>
+                        <select id="u-role" class="select select-bordered lx-input w-full pl-10" formControlName="cod_role"
+                            [class.select-error]="isInvalid('cod_role')">
+                            <option [ngValue]="0" disabled>Selecciona un rol</option>
+                            @for (role of roles(); track role.cod_role) {
+                                <option [ngValue]="role.cod_role">{{ role.name }}</option>
+                            }
+                        </select>
+                    </div>
+                    @if (mode() === 'edit' && isSelfSelected()) {
+                        <span class="text-xs text-slate-500">No puedes cambiar tu propio rol.</span>
+                    } @else if (isInvalid('cod_role')) {
+                        <span class="text-xs text-error">Selecciona un rol.</span>
+                    }
+                </div>
+
+                @if (mode() === 'create') {
+                    <div class="flex flex-col gap-1.5">
+                        <label class="lx-field-label" for="u-password">Contraseña</label>
+                        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('password')">
+                            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                            <input id="u-password" class="grow" formControlName="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+                        </div>
+                        @if (isInvalid('password')) {
+                            <span class="text-xs text-error">Mínimo 8 caracteres, con mayúscula, minúscula y número.</span>
+                        }
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="lx-field-label" for="u-confirm">Confirmar contraseña</label>
+                        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="(submitted() || userForm.controls.confirmPassword.touched) && (userForm.controls.confirmPassword.invalid || userForm.hasError('passwordMismatch'))">
+                            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><path d="m9.5 16 2 2 3.5-3.5" /></svg>
+                            <input id="u-confirm" class="grow" formControlName="confirmPassword" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" placeholder="Repite la contraseña" />
+                        </div>
+                        @if ((submitted() || userForm.controls.confirmPassword.touched) && userForm.hasError('passwordMismatch')) {
+                            <span class="text-xs text-error">Las contraseñas no coinciden.</span>
+                        }
+                    </div>
+
+                    <label class="flex items-center gap-2 text-sm md:col-span-2">
+                        <input type="checkbox" class="checkbox checkbox-sm checkbox-primary"
+                            [checked]="showPassword()" (change)="showPassword.set(!showPassword())" />
+                        Mostrar contraseña
+                    </label>
+                }
+
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4 md:col-span-2">
+                    <button type="button"
+                        class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0f1e3d]"
+                        (click)="discard()">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+                        {{ mode() === 'create' ? 'Cancelar' : 'Descartar' }}
+                    </button>
+                    <button type="submit"
+                        class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1d4e89] px-5 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                        [disabled]="isSaving()">
+                        @if (isSaving()) {
+                            <span class="loading loading-spinner loading-sm"></span>
+                        } @else if (mode() === 'create') {
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0" /><path d="M19 8v6M16 11h6" /></svg>
+                        } @else {
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+                        }
+                        {{ mode() === 'create' ? 'Crear usuario' : 'Guardar cambios' }}
+                    </button>
+                </div>
+            </form>
+
+            <!-- Contraseña y acceso (solo al editar) -->
+            @if (mode() === 'edit' && selectedUser(); as user) {
+                <div class="mx-7 mb-7 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <!-- Contraseña -->
+                    <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 p-5">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e0e9f5] text-[#1d4e89]"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5" /><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2" /></svg></span>
+                            <p class="font-bold">Contraseña</p>
+                        </div>
+                        <p class="text-[13px] text-slate-600">
+                            Envía un enlace (válido 30 minutos) para que el usuario elija una nueva.
+                        </p>
+                        <button type="button"
+                            class="mt-auto inline-flex h-10 items-center gap-2 self-start rounded-xl bg-[#e0e9f5] px-4 text-sm font-semibold text-[#14284f] transition hover:bg-[#1d4e89] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#e0e9f5] disabled:hover:text-[#14284f]"
+                            [disabled]="user.state !== STATES.ACTIVO" (click)="sendReset(user)">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7z" /></svg>
+                            Enviar enlace
+                        </button>
+                        @if (user.state !== STATES.ACTIVO) {
+                            <span class="text-xs text-slate-500">Activa al usuario para poder enviarle el enlace.</span>
+                        }
+                    </div>
+
+                    <!-- Acceso -->
+                    <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 p-5">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-xl"
+                                [class]="user.state === STATES.ACTIVO ? 'bg-[#6f1427]/10 text-[#6f1427]' : 'bg-slate-100 text-slate-500'"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z" /></svg></span>
+                            <p class="font-bold">Acceso</p>
+                        </div>
+                        @if (user.state === STATES.ACTIVO) {
+                            <p class="text-[13px] text-slate-600">Al desactivarlo no podrá iniciar sesión. Sus registros se conservan.</p>
+                            @if (isSelfSelected()) {
+                                <span class="mt-auto inline-flex items-center gap-1.5 self-start rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                                    No puedes desactivar tu propio usuario
+                                </span>
+                            } @else {
+                                <button type="button"
+                                    class="mt-auto inline-flex h-10 items-center gap-2 self-start rounded-xl bg-[#6f1427] px-4 text-sm font-semibold text-white shadow-md shadow-[#6f1427]/25 transition hover:bg-[#4f0d1c] active:scale-[0.98]"
+                                    (click)="toggleState(user)">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.5a8 8 0 1 0 11.4 0" /></svg>
+                                    Desactivar usuario
+                                </button>
+                            }
+                        } @else {
+                            <p class="text-[13px] text-slate-600">El usuario está inactivo y no puede iniciar sesión.</p>
+                            <button type="button"
+                                class="mt-auto inline-flex h-10 items-center gap-2 self-start rounded-xl bg-[#1d4e89] px-4 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f]"
+                                (click)="toggleState(user)">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9" /><path d="M6.3 7.5a8 8 0 1 0 11.4 0" /></svg>
+                                Activar usuario
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        } @else if (!isLoading()) {
+            <div class="p-10 text-center text-slate-500">Selecciona un usuario de la lista.</div>
+        }
+    </section>
+</div>

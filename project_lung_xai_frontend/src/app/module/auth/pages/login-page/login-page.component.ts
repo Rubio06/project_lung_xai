@@ -128,7 +128,7 @@ export class LoginPageComponent {
                     );
                 } else if (err.status === 0) {
                     this.repeatMethodUtils.showDanger(
-                        'No se pudo conectar con el servidor backend (https://localhost:7258). Asegúrate de que el API esté en ejecución.'
+                        'No se pudo conectar con el servidor backend (http://localhost:8080). Asegúrate de que el API esté en ejecución.'
                     );
                 } else if (err.error?.message) {
                     this.repeatMethodUtils.showWarning(err.error.message);

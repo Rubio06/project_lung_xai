@@ -6,6 +6,8 @@ import { HistoricComponent } from "../historic/historic.component";
 import { PredictionComponent } from "../prediction/prediction.component";
 import { PatientComponent } from "../patient/patient.component";
 import { StadisticComponent } from "../stadistic/stadistic.component";
+import { UserComponent } from "../user/user.component";
+import { AdminGuard } from "../../core/guards/admin.guard";
 
 
 export const homeRoutes: Routes = [
@@ -35,6 +37,12 @@ export const homeRoutes: Routes = [
             {
                 path: 'history',
                 component: HistoricComponent,
+            },
+            {
+                // Solo Administrador (el backend lo vuelve a comprobar en cada peticion)
+                path: 'users',
+                component: UserComponent,
+                canMatch: [AdminGuard],
             },
             // {
             //     path: '',

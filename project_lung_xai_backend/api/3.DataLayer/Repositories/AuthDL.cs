@@ -41,6 +41,7 @@ namespace _3.DataLayer.Repositories
                             email = reader["email"] != DBNull.Value ? reader["email"].ToString() : null,
                             cod_role = Convert.ToInt32(reader["cod_role"]),
                             password_hash = reader["password_hash"].ToString()!,
+                            state = reader["state"] != DBNull.Value ? reader["state"].ToString()!.Trim() : "",
                             name_role = reader["name_role"].ToString()!,
                         };
                     }
@@ -69,7 +70,7 @@ namespace _3.DataLayer.Repositories
                             username = reader["username"].ToString()!,
                             name = reader["name"].ToString()!,
                             first_name = reader["first_name"] != DBNull.Value ? reader["first_name"].ToString()! : "",
-                            state = reader["state"] != DBNull.Value ? reader["state"].ToString()! : "",
+                            state = reader["state"] != DBNull.Value ? reader["state"].ToString()!.Trim() : "",
                             email = reader["email"] != DBNull.Value ? reader["email"].ToString() : null,
                             cod_role = Convert.ToInt32(reader["cod_role"]),
                             password_hash = reader["password_hash"].ToString()!,

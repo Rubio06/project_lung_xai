@@ -4,6 +4,7 @@ using _2.BusinessLayer.Service;
 using _3.DataLayer.Entities;
 using _3.DataLayer.Interface;
 using _3.DataLayer.Repositories;
+using _4.Common.Constants;
 using BCrypt.Net;
 
 namespace _2.BusinessLayer.Services
@@ -22,10 +23,11 @@ namespace _2.BusinessLayer.Services
 
 
 
+        // Se usa en "olvide mi contrasena": un usuario inactivo no recibe el correo
         public async Task<AuthEntities?> LoginAsync(string username)
         {
-            var users = await _uniqueUserDL.GetAllWhereAsync(username);
-            return users;
+            var user = await _uniqueUserDL.GetAllWhereAsync(username);
+            return user != null && user.state == UserStates.Activo ? user : null;
         }
 
         public async Task<AuthEntities?> GetByIdAsync(int cod_user)
@@ -51,6 +53,11 @@ namespace _2.BusinessLayer.Services
                 user.password_hash);
 
             if (!valido)
+                return null;
+
+            // Usuario desactivado por el administrador: no puede iniciar sesion.
+            // Se devuelve el mismo mensaje generico que con una contrasena incorrecta.
+            if (user.state != UserStates.Activo)
                 return null;
 
             return user;
