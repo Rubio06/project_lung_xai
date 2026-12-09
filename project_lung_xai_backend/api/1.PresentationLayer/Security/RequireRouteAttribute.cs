@@ -1,6 +1,6 @@
 using _2.BusinessLayer.Interface;
 using _4.Common.Constants;
-using _4.Common.Wappers;
+using _4.Common.Wrappers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;

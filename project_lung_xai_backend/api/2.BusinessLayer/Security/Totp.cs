@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace _2.BusinessLayer.Services
+namespace _2.BusinessLayer.Security
 {
     /// <summary>
     /// Codigos de un solo uso basados en tiempo (TOTP, RFC 6238): 6 digitos, intervalos de 30 s,

@@ -1,5 +1,5 @@
 using _2.BusinessLayer.Interface;
-using _2.BusinessLayer.Service;
+using _2.BusinessLayer.Security;
 using _3.DataLayer.Entities;
 using _3.DataLayer.Interface;
 using _4.Common.Constants;
@@ -20,7 +20,7 @@ namespace _2.BusinessLayer.Services
 
         private readonly IUserDL _userDL;
         private readonly IAuthDL _authDL;
-        private readonly JwtBL _jwtBL;
+        private readonly JwtService _jwtBL;
         private readonly IEmailService _emailService;
         private readonly IConfiguration _configuration;
         private readonly IAuditService _audit;
@@ -28,7 +28,7 @@ namespace _2.BusinessLayer.Services
         // Tabla afectada, para AUDIT_LOG.entity
         private const string Entity = "UNIQUE_USER";
 
-        public UserBL(IUserDL userDL, IAuthDL authDL, JwtBL jwtBL, IEmailService emailService,
+        public UserBL(IUserDL userDL, IAuthDL authDL, JwtService jwtBL, IEmailService emailService,
                       IConfiguration configuration, IAuditService audit)
         {
             _userDL = userDL;

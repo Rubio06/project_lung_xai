@@ -9,6 +9,29 @@ API en **ASP.NET Core 8** organizada en capas:
 | `3.DataLayer` | Acceso a datos (SQL Server) |
 | `4.Common` | Utilidades compartidas (wrappers, excepciones, constantes) |
 
+### Dónde va cada cosa
+
+| Carpeta | Contenido |
+|---|---|
+| `1.PresentationLayer/Controllers`, `DTOs` | Endpoints y objetos de entrada/salida |
+| `1.PresentationLayer/Extensions` | Registro de servicios: capas (`LayersExtensions`), API/CORS/Swagger (`ApiExtensions`), JWT/autorización/límites (`SecurityExtensions`) |
+| `1.PresentationLayer/Middleware` | Cabeceras de seguridad y bloqueo por paso pendiente (contraseña temporal / MFA) |
+| `1.PresentationLayer/Security`, `Filters` | Políticas de autorización y traducción de excepciones a `ApiResponse` (filtro global) |
+| `2.BusinessLayer/Interface`, `Services` | Lógica de negocio (`IXBL` / `XBL`) |
+| `2.BusinessLayer/Security` | JWT, TOTP (MFA), política de contraseñas, cifrado del secreto MFA |
+| `3.DataLayer/Entities`, `Interface`, `Repositories` | Acceso a datos (`IXDL` / `XDL`, heredan de `BaseDL`) |
+| `3.DataLayer/Database`, `Procedures` | Fábrica de conexiones y nombres de los stored procedures |
+| `database/procedures` | Scripts SQL de los stored procedures |
+
+### Agregar un módulo nuevo (ejemplo: `Patient`)
+
+1. `database/procedures/SP_PATIENT.sql` y sus nombres en `3.DataLayer/Procedures/StoredProcedures.cs`.
+2. `3.DataLayer`: `Entities/PatientEntities.cs`, `Interface/IPatientDL.cs`, `Repositories/PatientDL.cs` (`: BaseDL, IPatientDL`).
+3. `2.BusinessLayer`: `Interface/IPatientBL.cs`, `Services/PatientBL.cs`.
+4. `1.PresentationLayer`: `DTOs/PatientDto.cs`, `Controllers/PatientController.cs` (con `[RequireRoute("...")]` si es una pantalla con permisos).
+5. Registrar `IPatientDL` e `IPatientBL` en `1.PresentationLayer/Extensions/LayersExtensions.cs`.
+6. Si se audita, sus acciones en `4.Common/Constants/AuditActions.cs`.
+
 La API escucha en el puerto **8080** y acepta peticiones (CORS) solo desde `http://localhost:4200` (frontend).
 
 ---
@@ -106,7 +129,7 @@ La consola indicará la URL y el puerto en el que quedó escuchando.
 
 El frontend (`project_lung_xai_frontend`) apunta a `http://localhost:8080/` y se sirve en `http://localhost:4200`,
 que es el único origen permitido por CORS. Si cambias alguno de esos puertos, actualiza también
-`policy.WithOrigins(...)` en `1.PresentationLayer/Program.cs` y `FrontendUrl` en `appsettings.json`.
+`policy.WithOrigins(...)` en `1.PresentationLayer/Extensions/ApiExtensions.cs` y `FrontendUrl` en `appsettings.json`.
 
 ## 7. Antes de llevarlo a un servidor real
 

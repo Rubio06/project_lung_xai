@@ -1,8 +1,7 @@
 using _1.PresentationLayer.DTOs;
-using _1.PresentationLayer.Filters;
 using _2.BusinessLayer.Interface;
 using _4.Common.Constants;
-using _4.Common.Wappers;
+using _4.Common.Wrappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,7 +14,6 @@ namespace _1.PresentationLayer.Controllers
     [Route("system/permissions")]
     [ApiController]
     [Authorize(Policy = Policies.AdministradorActivo)]
-    [TypeFilter(typeof(BusinessExceptionFilter))]
     public class PermissionController : ControllerBase
     {
         private readonly IPermissionBL _permissionBL;

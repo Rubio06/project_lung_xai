@@ -1,5 +1,4 @@
 ﻿using _2.BusinessLayer.Interface;
-using _2.BusinessLayer.Service;
 using _3.DataLayer.Entities;
 using _3.DataLayer.Interface;
 using _3.DataLayer.Repositories;

@@ -7,17 +7,16 @@ using System.Linq;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
-using _2.BusinessLayer.Service;
 using Microsoft.Extensions.Configuration;
 using _4.Common.Constants;
 
-namespace _2.BusinessLayer.Service
+namespace _2.BusinessLayer.Security
 {
-    public class JwtBL
+    public class JwtService
     {
         private readonly IConfiguration _configuration;
 
-        public JwtBL(IConfiguration configuration)
+        public JwtService(IConfiguration configuration)
         {
             _configuration = configuration;
         }

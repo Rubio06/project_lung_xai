@@ -1,5 +1,5 @@
 using _4.Common.Exceptions;
-using _4.Common.Wappers;
+using _4.Common.Wrappers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Net.Mail;

@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace _1.PresentationLayer.DTOs
 {
     // Primera barrera de validacion (formato). Las reglas de negocio se vuelven a
-    // comprobar en 2.BusinessLayer/Service/UserBL.cs.
+    // comprobar en 2.BusinessLayer/Services/UserBL.cs.
     // Solo se aceptan estos campos: el estado, el hash o el cod_user nunca vienen del cliente
     // en el cuerpo (evita "mass assignment").
 

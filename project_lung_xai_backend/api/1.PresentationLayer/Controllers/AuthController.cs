@@ -1,13 +1,11 @@
 ﻿using _1.PresentationLayer.DTOs;
 using _2.BusinessLayer.Interface;
-using _2.BusinessLayer.Service;
-using _1.PresentationLayer.Filters;
-using _2.BusinessLayer.Services;
+using _2.BusinessLayer.Security;
 using _3.DataLayer.Entities;
 using _4.Common.Constants;
 using _4.Common.Exceptions;
 using Microsoft.AspNetCore.RateLimiting;
-using _4.Common.Wappers;
+using _4.Common.Wrappers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -25,7 +23,7 @@ namespace _1.PresentationLayer.Controllers
         private readonly IAuthBL _uniqueUserBL;
         private readonly IEmailService _emailService;
         private readonly IConfiguration _configuration;
-        private readonly JwtBL _jwtBL;
+        private readonly JwtService _jwtBL;
         private readonly IAuditService _audit;
         private readonly ILogger<AuthController> _logger;
 
@@ -33,7 +31,7 @@ namespace _1.PresentationLayer.Controllers
         private const string RecoverGenericMessage =
             "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada y el correo no deseado.";
 
-        public AuthController(IAuthBL uniqueUserBL, IEmailService emailService, IConfiguration configuration, JwtBL jwtBL,
+        public AuthController(IAuthBL uniqueUserBL, IEmailService emailService, IConfiguration configuration, JwtService jwtBL,
                               IAuditService audit, ILogger<AuthController> logger)
         {
             _logger = logger;
@@ -79,7 +77,7 @@ namespace _1.PresentationLayer.Controllers
             if (user.mfa_enabled)
             {
                 return Ok(new ApiResponse<object>(5, "Ingresa el código de tu app de autenticación.",
-                    new { mfaToken = _jwtBL.GenerateMfaToken(user), expiresInMinutes = JwtBL.MfaTokenMinutes }));
+                    new { mfaToken = _jwtBL.GenerateMfaToken(user), expiresInMinutes = JwtService.MfaTokenMinutes }));
             }
 
             var token = _uniqueUserBL.GenerateToken(user);
@@ -226,7 +224,6 @@ namespace _1.PresentationLayer.Controllers
         /// <summary>Segundo paso del login con MFA: devuelve la sesion si el codigo es correcto.</summary>
         [AllowAnonymous]
         [EnableRateLimiting(RateLimits.Auth)]
-        [TypeFilter(typeof(BusinessExceptionFilter))]
         [HttpPost("mfa/verify")]
         public async Task<IActionResult> VerifyMfa([FromBody] MfaVerifyDto request)
         {
@@ -254,7 +251,6 @@ namespace _1.PresentationLayer.Controllers
 
         /// <summary>Configurar MFA, paso 1: secreto y enlace para el codigo QR.</summary>
         [Authorize]
-        [TypeFilter(typeof(BusinessExceptionFilter))]
         [HttpPost("mfa/setup")]
         public async Task<IActionResult> SetupMfa()
         {
@@ -268,7 +264,6 @@ namespace _1.PresentationLayer.Controllers
         /// </summary>
         [Authorize]
         [EnableRateLimiting(RateLimits.Auth)]
-        [TypeFilter(typeof(BusinessExceptionFilter))]
         [HttpPost("mfa/enable")]
         public async Task<IActionResult> EnableMfa([FromBody] MfaEnableDto request)
         {
@@ -286,7 +281,6 @@ namespace _1.PresentationLayer.Controllers
         /// </summary>
         [Authorize]
         [EnableRateLimiting(RateLimits.Auth)]
-        [TypeFilter(typeof(BusinessExceptionFilter))]
         [HttpPost("change-password")]
         public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto request)
         {
