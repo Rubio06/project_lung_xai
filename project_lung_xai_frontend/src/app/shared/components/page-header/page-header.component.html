@@ -1,0 +1,27 @@
+<header class="relative flex w-full flex-wrap items-center gap-5 overflow-hidden rounded-2xl border border-slate-200 bg-white px-6 py-5">
+    <span class="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-[#1d4e89]/[0.06]" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -bottom-20 right-24 h-36 w-36 rounded-full bg-[#1d4e89]/[0.04]" aria-hidden="true"></span>
+
+    <!-- Icono de la seccion -->
+    <div class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e0e9f5] text-[#1d4e89] ring-1 ring-[#1d4e89]/10">
+        <ng-content select="[pageIcon]" />
+    </div>
+
+    <!-- Textos -->
+    <div class="relative min-w-0 flex-1">
+        <nav aria-label="Ruta" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <span>{{ section() }}</span>
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            <span class="text-[#1d4e89]">{{ heading() }}</span>
+        </nav>
+        <h1 class="mt-0.5 text-[26px] font-bold leading-tight tracking-tight text-[#0f1e3d]">{{ heading() }}</h1>
+        @if (description()) {
+            <p class="text-sm text-slate-500">{{ description() }}</p>
+        }
+    </div>
+
+    <!-- Datos rapidos / acciones -->
+    <div class="relative flex flex-wrap gap-2 empty:hidden">
+        <ng-content />
+    </div>
+</header>

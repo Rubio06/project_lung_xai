@@ -1,0 +1,47 @@
+<!-- Lista de roles -->
+<section aria-label="Roles"
+    class="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div class="flex items-center justify-between border-b border-slate-100 p-4">
+        <h2 class="text-lg font-bold">
+            Roles <span class="text-sm font-medium text-slate-500">· {{ store.roles().length }}</span>
+        </h2>
+        <button type="button" aria-label="Nuevo rol" title="Nuevo rol"
+            class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#1d4e89] text-white transition hover:bg-[#0f1e3d]"
+            (click)="store.startCreate()">
+            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+    </div>
+    <ul class="flex flex-col gap-0.5 p-2">
+        @if (store.mode() === 'create') {
+            <li class="flex items-center gap-3 rounded-xl bg-[#e0e9f5] px-3 py-2.5 shadow-[inset_3px_0_0_#1d4e89]">
+                <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#1d4e89] text-[#1d4e89]">+</span>
+                <span class="font-semibold">Nuevo rol</span>
+            </li>
+        }
+        @for (role of store.roles(); track role.cod_role) {
+            @let c = roleColors(role.cod_role);
+            <li>
+                <button type="button" [class]="itemClass(role)"
+                    [attr.aria-current]="role.cod_role === store.selectedRoleId() ? 'true' : null"
+                    (click)="store.selectRole(role.cod_role)">
+                    <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold ring-2 ring-white"
+                        [style.background-color]="c.bg" [style.color]="c.fg">
+                        {{ roleInitials(role.name) }}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate font-semibold">{{ role.name }}</span>
+                        <span class="block truncate text-xs text-slate-500">
+                            {{ store.countFor(role.cod_role) }} {{ store.countFor(role.cod_role) === 1 ? 'pantalla' : 'pantallas' }}
+                            · {{ role.active_users }} {{ role.active_users === 1 ? 'usuario' : 'usuarios' }}
+                        </span>
+                    </span>
+                    @if (role.state !== 'ACT') {
+                        <span class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Inactivo</span>
+                    } @else if (store.hasChanges(role.cod_role)) {
+                        <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#1d4e89] ring-1 ring-[#c7d5ea]">Sin guardar</span>
+                    }
+                </button>
+            </li>
+        }
+    </ul>
+</section>

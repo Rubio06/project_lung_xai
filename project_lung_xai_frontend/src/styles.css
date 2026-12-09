@@ -20,6 +20,9 @@
     --color-base-200: #f4f7fb;
     --color-base-300: #e2e8f0;
     --color-base-content: #0f1e3d;
+    /* El "rojo" del sistema es guinda: text-error, input-error, alert-error, etc. */
+    --color-error: #8b1e3f;
+    --color-error-content: #ffffff;
 }
 
 .slide-in-right {
@@ -62,6 +65,9 @@
     --lx-accent: #cbd5e1;        /* gris claro: barra activa, puntos */
     --lx-accent-strong: #475569; /* grafito: caja del icono activo */
     --lx-accent-deep: #1e293b;
+    /* Guinda: el color de error/peligro de todo el sistema */
+    --lx-guinda: #8b1e3f;
+    --lx-guinda-hover: #6f1427;
 }
 
 /* ===== SIDEBAR ===== */
@@ -138,14 +144,14 @@
     box-shadow: 0 4px 10px rgba(15, 23, 42, 0.4);
 }
 
-/* Cerrar sesion: tono rojo al pasar el mouse */
+/* Cerrar sesion: tono guinda al pasar el mouse */
 .lx-logout:hover {
-    background: rgba(248, 113, 113, 0.12) !important;
-    color: #fecaca !important;
+    background: var(--lx-guinda) !important;
+    color: #ffffff !important;
 }
 
 .lx-logout:hover .lx-icon-box {
-    background: rgba(248, 113, 113, 0.2);
+    background: var(--lx-guinda-hover);
 }
 
 /* Padre de la pagina actual (ej. Prediccion cuando estas en Nueva Prediccion) */
@@ -370,30 +376,223 @@
     font-weight: 500 !important;
 }
 
-.swal-icon-custom {
-    border-color: #911b34 !important;
-}
-
 .swal-popup-custom .swal2-actions {
     gap: 0.75rem !important;
 }
 
+/* Boton de confirmar: el color lo pone el tono (danger / primary / warning) */
 .swal-confirm-btn {
-    background: linear-gradient(135deg, #ad2638, #ad2638) !important;
+    --swal-btn: var(--lx-guinda);
+    --swal-btn-hover: var(--lx-guinda-hover);
+    --swal-btn-shadow: rgba(139, 30, 63, 0.3);
+    background: var(--swal-btn) !important;
     color: white !important;
     padding: 0.6rem 1.5rem !important;
     border-radius: 0.6rem !important;
     font-weight: 600 !important;
     font-size: 0.875rem !important;
-    box-shadow: 0 4px 12px rgba(221, 11, 46, 0.35) !important;
+    box-shadow: 0 4px 12px var(--swal-btn-shadow) !important;
     transition:
         transform 0.15s ease,
+        background 0.15s ease,
         box-shadow 0.15s ease !important;
 }
 
 .swal-confirm-btn:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 6px 16px rgba(255, 37, 74, 0.45) !important;
+    background: var(--swal-btn-hover) !important;
+}
+
+/* Quita acceso o deshace algo: guinda */
+.swal-btn-danger {
+    --swal-btn: var(--lx-guinda);
+    --swal-btn-hover: var(--lx-guinda-hover);
+    --swal-btn-shadow: rgba(139, 30, 63, 0.3);
+}
+
+/* Devuelve acceso (activar, desbloquear): verde */
+.swal-btn-success {
+    --swal-btn: #059669;
+    --swal-btn-hover: #047857;
+    --swal-btn-shadow: rgba(5, 150, 105, 0.3);
+}
+
+/* Accion normal sin riesgo: azul marino del sistema */
+.swal-btn-primary {
+    --swal-btn: #14284f;
+    --swal-btn-hover: #0b1630;
+    --swal-btn-shadow: rgba(20, 40, 79, 0.3);
+}
+
+/* Aviso: ambar */
+.swal-btn-warning {
+    --swal-btn: #d97706;
+    --swal-btn-hover: #b45309;
+    --swal-btn-shadow: rgba(217, 119, 6, 0.3);
+}
+
+/* ===== TOASTS (avisos en la esquina) ===== */
+/* Azul marino del sistema (como la barra lateral); el color del aviso va en el icono y la linea de carga */
+
+.lx-toast.swal2-popup.swal2-toast {
+    --lx-toast-color: #8b1e3f;        /* linea de carga: inicio */
+    --lx-toast-color-2: #d4577a;      /* linea de carga: fin */
+    --lx-toast-icon-bg: #8b1e3f;      /* fondo del circulo del icono */
+    --lx-toast-icon-fg: #ffffff;      /* color del simbolo */
+    --lx-toast-icon-ring: rgba(212, 87, 122, 0.5);
+    width: 23rem !important;
+    padding: 0.95rem 2.6rem 1.15rem 1rem !important;
+    background: linear-gradient(135deg, var(--lx-navy-top), var(--lx-navy-bottom)) !important;
+    border: 1px solid rgba(203, 213, 225, 0.12) !important;
+    border-radius: 0.9rem !important;
+    box-shadow: 0 18px 36px -14px rgba(11, 22, 48, 0.6) !important;
+    overflow: hidden !important;
+}
+
+.lx-toast--success {
+    --lx-toast-color: #059669 !important; --lx-toast-color-2: #34d399 !important;
+    --lx-toast-icon-bg: rgba(52, 211, 153, 0.16) !important; --lx-toast-icon-fg: #34d399 !important;
+    --lx-toast-icon-ring: rgba(52, 211, 153, 0.45) !important;
+}
+.lx-toast--error {
+    --lx-toast-color: #8b1e3f !important; --lx-toast-color-2: #d4577a !important;
+    --lx-toast-icon-bg: #8b1e3f !important; --lx-toast-icon-fg: #ffffff !important;
+    --lx-toast-icon-ring: rgba(212, 87, 122, 0.55) !important;
+}
+.lx-toast--warning {
+    --lx-toast-color: #d97706 !important; --lx-toast-color-2: #fbbf24 !important;
+    --lx-toast-icon-bg: rgba(251, 191, 36, 0.16) !important; --lx-toast-icon-fg: #fbbf24 !important;
+    --lx-toast-icon-ring: rgba(251, 191, 36, 0.45) !important;
+}
+.lx-toast--info {
+    --lx-toast-color: #64748b !important; --lx-toast-color-2: #cbd5e1 !important;
+    --lx-toast-icon-bg: rgba(203, 213, 225, 0.14) !important; --lx-toast-icon-fg: #e2e8f0 !important;
+    --lx-toast-icon-ring: rgba(203, 213, 225, 0.4) !important;
+}
+
+.lx-toast .lx-toast-html {
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+}
+
+.lx-toast-body {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.lx-toast-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 9999px;
+    background: var(--lx-toast-icon-bg);
+    box-shadow: inset 0 0 0 1.5px var(--lx-toast-icon-ring);
+    color: var(--lx-toast-icon-fg);
+    animation: lxToastIconPop 0.4s cubic-bezier(0.34, 1.4, 0.64, 1) 0.12s both;
+}
+
+.lx-toast-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+/* El trazo del icono se dibuja (palomita, equis...) */
+.lx-toast-icon svg path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: lxToastDraw 0.45s ease-out 0.35s forwards;
+}
+
+.lx-toast-text {
+    animation: lxToastText 0.4s ease-out 0.15s both;
+}
+
+.lx-toast-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.lx-toast-msg {
+    margin: 0.1rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: #cbd5e1;
+}
+
+.lx-toast .lx-toast-close {
+    position: absolute !important;
+    top: 0.5rem !important;
+    right: 0.5rem !important;
+    width: 1.6rem !important;
+    height: 1.6rem !important;
+    font-size: 1.25rem !important;
+    border-radius: 9999px !important;
+    color: #ffffff !important;
+    opacity: 0.6;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.2s ease !important;
+}
+
+.lx-toast .lx-toast-close:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    opacity: 1;
+    transform: rotate(90deg);
+}
+
+/* La linea de tiempo abajo, con el degradado del tipo de aviso */
+.lx-toast .lx-toast-progress {
+    height: 3px !important;
+    background: linear-gradient(90deg, var(--lx-toast-color), var(--lx-toast-color-2)) !important;
+}
+
+/* Entrada y salida */
+.lx-toast-in {
+    animation: lxToastIn 0.45s cubic-bezier(0.21, 1.02, 0.73, 1) both !important;
+}
+
+.lx-toast-out {
+    animation: lxToastOut 0.3s ease-in both !important;
+}
+
+@keyframes lxToastIn {
+    from { opacity: 0; transform: translateX(110%) scale(0.95); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes lxToastOut {
+    from { opacity: 1; transform: translateX(0) scale(1); }
+    to   { opacity: 0; transform: translateX(40%) scale(0.95); }
+}
+
+@keyframes lxToastIconPop {
+    from { opacity: 0; transform: scale(0.6); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes lxToastDraw {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes lxToastText {
+    from { opacity: 0; transform: translateX(8px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Quien prefiere menos movimiento ve el aviso sin animaciones */
+@media (prefers-reduced-motion: reduce) {
+    .lx-toast-in, .lx-toast-out, .lx-toast-icon, .lx-toast-text {
+        animation: none !important;
+    }
+    .lx-toast-icon svg path {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
 }
 
 .swal-cancel-btn {

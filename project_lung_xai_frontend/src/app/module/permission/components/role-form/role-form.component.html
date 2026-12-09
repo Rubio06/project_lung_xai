@@ -1,0 +1,54 @@
+<!-- Formulario del rol: crear (sin [role]) o editar nombre y descripcion -->
+<form class="grid grid-cols-1 gap-4 px-7 py-6" [formGroup]="roleForm" (ngSubmit)="save()" novalidate>
+    <div class="flex flex-col gap-1.5">
+        <label class="lx-field-label" for="r-name">Nombre del rol</label>
+        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('name')">
+            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z" /></svg>
+            <input id="r-name" class="grow" formControlName="name" autocomplete="off" maxlength="50" placeholder="Ej. Médico Residente" />
+        </div>
+        @if (isInvalid('name')) {
+            <span class="text-xs text-error">Entre 3 y 50 caracteres.</span>
+        }
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+        <label class="lx-field-label" for="r-description">Descripción <span class="font-normal text-slate-400">(opcional)</span></label>
+        <div class="input input-bordered lx-input flex w-full items-center gap-2" [class.input-error]="isInvalid('description')">
+            <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+            <input id="r-description" class="grow" formControlName="description" autocomplete="off" maxlength="200" placeholder="¿Qué hace este rol en el sistema?" />
+        </div>
+        @if (isInvalid('description')) {
+            <span class="text-xs text-error">Máximo 200 caracteres.</span>
+        }
+    </div>
+
+    <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 p-4 transition hover:border-[#c7d5ea] hover:bg-[#f6f9fd]">
+        <input type="checkbox" class="lx-check mt-0.5 shrink-0" formControlName="mfa_required" aria-describedby="role-mfa-help" />
+        <span>
+            <span class="block text-sm font-semibold text-[#14284f]">Exigir verificación en dos pasos</span>
+            <span id="role-mfa-help" class="block text-[13px] text-slate-600">
+                Sus usuarios deberán vincular una app de autenticación en su celular y escribir un código de 6 dígitos al iniciar sesión.
+                Recomendado si el rol ve datos de pacientes.
+            </span>
+        </span>
+    </label>
+
+    <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+        <button type="button"
+            class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0f1e3d]"
+            (click)="store.cancelForm()">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+            Cancelar
+        </button>
+        <button type="submit"
+            class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1d4e89] px-5 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+            [disabled]="isSaving()">
+            @if (isSaving()) {
+                <span class="loading loading-spinner loading-sm"></span>
+            } @else {
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+            }
+            {{ role() ? 'Guardar cambios' : 'Crear rol' }}
+        </button>
+    </div>
+</form>

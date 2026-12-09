@@ -13,6 +13,7 @@ import {
     AuditPage,
 } from './interfaces/audit.interface';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 const ACTION_ICONS: Record<string, string> = {
     LOGIN_OK: 'M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3',
@@ -52,7 +53,7 @@ const EMPTY_FILTERS: AuditFilters = {
 
 @Component({
     selector: 'app-audit',
-    imports: [DatePipe, PaginationComponent],
+    imports: [DatePipe, PaginationComponent, PageHeaderComponent],
     templateUrl: './audit.component.html',
     styles: `
         /* Entrada suave de las filas al cargar */
