@@ -1,3 +1,4 @@
+using _3.DataLayer.Database;
 using _3.DataLayer.Entities;
 using _3.DataLayer.Interface;
 using _3.DataLayer.Procedures;
@@ -6,22 +7,17 @@ using System.Data;
 
 namespace _3.DataLayer.Repositories
 {
-    public class AuditDL : IAuditDL
+    public class AuditDL : BaseDL, IAuditDL
     {
-        private readonly string _connectionString;
-
-        public AuditDL(string connectionString)
+        public AuditDL(ISqlConnectionFactory connectionFactory) : base(connectionFactory)
         {
-            _connectionString = connectionString;
         }
 
         public async Task InsertAsync(AuditInsertEntities audit)
         {
-            using var cn = new SqlConnection(_connectionString);
-            await cn.OpenAsync();
+            using var cn = await OpenConnectionAsync();
 
-            using var command = new SqlCommand(StoredProcedures.SP_INSERT_AUDIT, cn);
-            command.CommandType = CommandType.StoredProcedure;
+            using var command = StoredProcedure(cn, StoredProcedures.SP_INSERT_AUDIT);
             command.Parameters.Add("@cod_user", SqlDbType.Int).Value = (object?)audit.cod_user ?? DBNull.Value;
             command.Parameters.Add("@username", SqlDbType.VarChar, 100).Value = Db(audit.username, 100);
             command.Parameters.Add("@category", SqlDbType.VarChar, 20).Value = audit.category;
@@ -40,11 +36,9 @@ namespace _3.DataLayer.Repositories
         {
             var result = new AuditPageEntities { page = filter.page, page_size = filter.page_size };
 
-            using var cn = new SqlConnection(_connectionString);
-            await cn.OpenAsync();
+            using var cn = await OpenConnectionAsync();
 
-            using var command = new SqlCommand(StoredProcedures.SP_LIST_AUDIT, cn);
-            command.CommandType = CommandType.StoredProcedure;
+            using var command = StoredProcedure(cn, StoredProcedures.SP_LIST_AUDIT);
             command.Parameters.Add("@date_from", SqlDbType.DateTime2).Value = (object?)filter.date_from ?? DBNull.Value;
             command.Parameters.Add("@date_to", SqlDbType.DateTime2).Value = (object?)filter.date_to ?? DBNull.Value;
             command.Parameters.Add("@search", SqlDbType.VarChar, 100).Value = Db(filter.search, 100);

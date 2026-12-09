@@ -168,7 +168,8 @@ export class NavBarComponent {
             '¿Cerrar sesión?',
             '¿Está seguro de que desea cerrar sesión?',
             'Sí, cerrar sesión',
-            'Cancelar'
+            'Cancelar',
+            'danger',
         );
 
         if (!confirmed) {

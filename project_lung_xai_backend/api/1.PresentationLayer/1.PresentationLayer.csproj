@@ -21,8 +21,4 @@
     <ProjectReference Include="..\4.Common\4.Common.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Middleware\" />
-  </ItemGroup>
-
 </Project>

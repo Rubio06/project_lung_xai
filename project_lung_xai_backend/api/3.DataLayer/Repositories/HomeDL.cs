@@ -1,4 +1,5 @@
-﻿using _3.DataLayer.Entities;
+﻿using _3.DataLayer.Database;
+using _3.DataLayer.Entities;
 using _3.DataLayer.Interface;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -6,24 +7,19 @@ using _3.DataLayer.Procedures;
 
 namespace _3.DataLayer.Repositories
 {
-    public class HomeDL : IHomeDL
+    public class HomeDL : BaseDL, IHomeDL
     {
-        private readonly string _connectionString;
-
-        public HomeDL(string connectionString)
+        public HomeDL(ISqlConnectionFactory connectionFactory) : base(connectionFactory)
         {
-            _connectionString = connectionString;
         }
 
         public async Task<List<RoutesEntities>> GetAllWhereAsync(int cod_role)
         {
             var routes = new List<RoutesEntities>();
 
-            using (var cn = new SqlConnection(_connectionString))
+            using (var cn = await OpenConnectionAsync())
             {
-                await cn.OpenAsync();
-                using var command = new SqlCommand(StoredProcedures.SP_GET_ROUTES, cn);
-                command.CommandType = CommandType.StoredProcedure;
+                using var command = StoredProcedure(cn, StoredProcedures.SP_GET_ROUTES);
                 command.Parameters.Add("@cod_role", SqlDbType.Int).Value = cod_role;
 
                 using (var reader = await command.ExecuteReaderAsync())

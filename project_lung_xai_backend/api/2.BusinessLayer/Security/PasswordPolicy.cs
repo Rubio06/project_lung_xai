@@ -1,6 +1,6 @@
 using _4.Common.Exceptions;
 
-namespace _2.BusinessLayer.Services
+namespace _2.BusinessLayer.Security
 {
     /// <summary>
     /// Politica de contrasenas UNICA del sistema: crear usuario, restablecer con el enlace

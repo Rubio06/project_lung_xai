@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using System.Net;
 using System.Net.Mail;
 
-namespace _2.BusinessLayer.Service
+namespace _2.BusinessLayer.Services
 {
     public class EmailService : IEmailService
     {

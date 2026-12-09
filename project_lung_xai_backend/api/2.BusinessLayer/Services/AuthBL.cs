@@ -1,5 +1,5 @@
 ﻿using _2.BusinessLayer.Interface;
-using _2.BusinessLayer.Service;
+using _2.BusinessLayer.Security;
 
 using _3.DataLayer.Entities;
 using _3.DataLayer.Interface;
@@ -14,7 +14,7 @@ namespace _2.BusinessLayer.Services
     public class AuthBL : IAuthBL
     {
         private readonly IAuthDL _uniqueUserDL;
-        private readonly JwtBL _jwtService;
+        private readonly JwtService _jwtService;
         private readonly IAuditService _audit;
         private readonly MfaSecretProtector _mfaProtector;
         private readonly string _mfaIssuer;
@@ -23,7 +23,7 @@ namespace _2.BusinessLayer.Services
         private readonly int _maxAttempts;
         private readonly int _lockMinutes;
 
-        public AuthBL(IAuthDL uniqueUserDL, JwtBL jwtService, IAuditService audit, IConfiguration configuration,
+        public AuthBL(IAuthDL uniqueUserDL, JwtService jwtService, IAuditService audit, IConfiguration configuration,
                       MfaSecretProtector mfaProtector)
         {
             _mfaProtector = mfaProtector;

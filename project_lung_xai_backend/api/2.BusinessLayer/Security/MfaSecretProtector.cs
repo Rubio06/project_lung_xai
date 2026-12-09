@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.Configuration;
 
-namespace _2.BusinessLayer.Services
+namespace _2.BusinessLayer.Security
 {
     /// <summary>
     /// Cifra el secreto TOTP antes de guardarlo (AES-256-GCM). Si alguien copia la base de datos,

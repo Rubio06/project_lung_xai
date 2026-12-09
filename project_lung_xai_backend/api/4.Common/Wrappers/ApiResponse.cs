@@ -1,4 +1,4 @@
-﻿namespace _4.Common.Wappers
+﻿namespace _4.Common.Wrappers
 {
     public class ApiResponse<T>
     {
