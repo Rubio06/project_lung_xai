@@ -1,0 +1,15 @@
+services:
+  lungxai-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lungxai-frontend
+    ports:
+      # 4200 en tu PC -> 4000 dentro del contenedor.
+      # Se usa 4200 porque el CORS del backend solo permite http://localhost:4200
+      - "4200:4000"
+    environment:
+      # Hosts permitidos por el SSR de Angular (proteccion contra SSRF).
+      # Al desplegar en un servidor, agrega su dominio separado por comas: localhost,midominio.com
+      NG_ALLOWED_HOSTS: localhost
+    restart: unless-stopped

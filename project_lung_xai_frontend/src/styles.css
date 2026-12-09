@@ -443,3 +443,89 @@
         transform: scale(0.92);
     }
 }
+
+/* ===== CAMPOS DE FORMULARIO =====
+   Mismo estilo que los inputs del login (login-page.component.css, .field-group input).
+   Uso: class="input input-bordered lx-input" (tambien en select o en un label.input que envuelve el input). */
+.lx-input {
+    color: #0f1e3d;
+    font-weight: 600;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.40s ease, box-shadow 0.40s ease, background-color 0.40s ease;
+}
+
+.lx-input:focus,
+.lx-input:focus-within {
+    outline: none;
+    border: 3px solid #2b5a94;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(20, 40, 79, 0.07), 0 4px 14px rgba(15, 30, 61, 0.05);
+}
+
+/* El input interno de un label.lx-input no dibuja su propio borde */
+.lx-input input:focus {
+    outline: none;
+}
+
+.lx-input:disabled {
+    color: #64748b;
+    background: #f4f7fb;
+}
+
+/* Etiqueta de campo, igual que en el login.
+   (No usar .lx-label: esa clase ya es del texto del sidebar.) */
+.lx-field-label {
+    color: #0f1e3d;
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+/* Checkbox del sistema: mismo borde y foco que los inputs (.lx-input).
+   Uso: <input type="checkbox" class="lx-check" />  (no usar en el sidebar) */
+.lx-check {
+    appearance: none;
+    -webkit-appearance: none;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    border: 2px solid #c7d5ea;
+    border-radius: 7px;
+    background: #ffffff center / 14px 14px no-repeat;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.lx-check:hover:not(:disabled) {
+    border-color: #2b5a94;
+}
+
+.lx-check:checked {
+    border-color: #1d4e89;
+    background-color: #1d4e89;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+}
+
+/* Foco con teclado: igual que .lx-input:focus */
+.lx-check:focus-visible {
+    outline: none;
+    border: 3px solid #2b5a94;
+    box-shadow: 0 0 0 4px rgba(20, 40, 79, 0.07), 0 4px 14px rgba(15, 30, 61, 0.05);
+}
+
+.lx-check:checked:focus-visible {
+    box-shadow: 0 0 0 4px rgba(29, 78, 137, 0.18), 0 4px 14px rgba(15, 30, 61, 0.05);
+}
+
+.lx-check:disabled {
+    cursor: not-allowed;
+    border-color: #e2e8f0;
+    background-color: #f4f7fb;
+}
+
+.lx-check:checked:disabled {
+    border-color: #94a3b8;
+    background-color: #94a3b8;
+}

@@ -1,14 +1,17 @@
+name: project_lung_xai_backend
 
 services:
   lungxai-api:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: lungxai-api
+    container_name: lungxai-backend
     ports:
       - "8080:8080"
     env_file:
       - .env
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: Production
     restart: unless-stopped
+
+   

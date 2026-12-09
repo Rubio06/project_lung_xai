@@ -20,6 +20,14 @@ export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn) 
     loadingService.show();
     return next(newReq).pipe(
         catchError((err: HttpErrorResponse) => {
+            // 403 con success 4: la contrasena es temporal y hay que cambiarla primero
+            if (err.status === 403 && err.error?.success === 4) {
+                router.navigate(['/change-password']);
+            }
+            // 403 con success 6: su rol exige verificacion en dos pasos y aun no la configuro
+            if (err.status === 403 && err.error?.success === 6) {
+                router.navigate(['/mfa-setup']);
+            }
             if (err.status === 401 && authService.authStatus() === 'authenticated') {
                 authService.logout();
                 alertUtils.sessionExpired().then((result) => {

@@ -14,6 +14,7 @@
 
   <ItemGroup>
 	  <ProjectReference Include="..\3.DataLayer\3.DataLayer.csproj" />  
+	  <ProjectReference Include="..\4.Common\4.Common.csproj" />
   </ItemGroup>
 
 </Project>

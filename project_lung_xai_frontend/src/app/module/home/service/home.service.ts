@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { environment } from '@environments/environment.development';
+import { environment } from '@environments/environment';
 import { ResponseRoute } from '../interfaces/home.interface';
-import { catchError, finalize, of, tap } from 'rxjs';
+import { catchError, finalize, Observable, of, tap } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -39,6 +39,12 @@ export class HomeService {
                 }),
                 finalize(() => this._isLoading.set(false))
             );
+    }
+
+    /** Rutas del rol: las ya cargadas o, si aun no hay, las pide al backend (lo usa RoleRouteGuard). */
+    public ensureRoutes(cod_role: number): Observable<ResponseRoute[]> {
+        const loaded = this._routes();
+        return loaded.length > 0 ? of(loaded) : this.getRoutes(cod_role);
     }
 
     clearRoutes() {
