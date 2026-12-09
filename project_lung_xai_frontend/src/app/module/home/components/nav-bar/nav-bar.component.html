@@ -63,7 +63,7 @@
                 aria-label="Notificaciones" title="Notificaciones" [attr.aria-expanded]="notifOpen()" aria-haspopup="menu">
                 <app-icons name="bell" klass="h-[18px] w-[18px]" [strokeWidth]="1.9" />
                 @if (notifications().length) {
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#e6ebf2]"></span>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#911b34] ring-2 ring-[#e6ebf2]"></span>
                 }
             </button>
 
@@ -164,7 +164,7 @@
 
                 <div class="p-1.5 border-t border-slate-100">
                     <button type="button" role="menuitem" (click)="confirmLogout()"
-                        class="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-600 cursor-pointer transition-colors hover:bg-red-50">
+                        class="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-[#911b34] cursor-pointer transition-colors hover:bg-[#911b34]/10">
                         <app-icons name="logout" klass="h-4 w-4" [strokeWidth]="1.8" />
                         Cerrar sesión
                     </button>

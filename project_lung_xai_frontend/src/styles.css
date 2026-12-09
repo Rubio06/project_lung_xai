@@ -20,6 +20,9 @@
     --color-base-200: #f4f7fb;
     --color-base-300: #e2e8f0;
     --color-base-content: #0f1e3d;
+    /* Rojo del sistema: guinda (errores, fallidos, alertas) */
+    --color-error: #911b34;
+    --color-error-content: #ffffff;
 }
 
 .slide-in-right {
@@ -62,6 +65,7 @@
     --lx-accent: #cbd5e1;        /* gris claro: barra activa, puntos */
     --lx-accent-strong: #475569; /* grafito: caja del icono activo */
     --lx-accent-deep: #1e293b;
+    --lx-guinda: #911b34;        /* rojo del sistema */
 }
 
 /* ===== SIDEBAR ===== */
@@ -138,14 +142,14 @@
     box-shadow: 0 4px 10px rgba(15, 23, 42, 0.4);
 }
 
-/* Cerrar sesion: tono rojo al pasar el mouse */
+/* Cerrar sesion: tono guinda al pasar el mouse */
 .lx-logout:hover {
-    background: rgba(248, 113, 113, 0.12) !important;
-    color: #fecaca !important;
+    background: rgba(145, 27, 52, 0.35) !important;
+    color: #f5d0d8 !important;
 }
 
 .lx-logout:hover .lx-icon-box {
-    background: rgba(248, 113, 113, 0.2);
+    background: var(--lx-guinda);
 }
 
 /* Padre de la pagina actual (ej. Prediccion cuando estas en Nueva Prediccion) */
@@ -379,13 +383,13 @@
 }
 
 .swal-confirm-btn {
-    background: linear-gradient(135deg, #ad2638, #ad2638) !important;
+    background: #911b34 !important;
     color: white !important;
     padding: 0.6rem 1.5rem !important;
     border-radius: 0.6rem !important;
     font-weight: 600 !important;
     font-size: 0.875rem !important;
-    box-shadow: 0 4px 12px rgba(221, 11, 46, 0.35) !important;
+    box-shadow: 0 4px 12px rgba(145, 27, 52, 0.35) !important;
     transition:
         transform 0.15s ease,
         box-shadow 0.15s ease !important;
@@ -393,7 +397,7 @@
 
 .swal-confirm-btn:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 6px 16px rgba(255, 37, 74, 0.45) !important;
+    box-shadow: 0 6px 16px rgba(145, 27, 52, 0.45) !important;
 }
 
 .swal-cancel-btn {
