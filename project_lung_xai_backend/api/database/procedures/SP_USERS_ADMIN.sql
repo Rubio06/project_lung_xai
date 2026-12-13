@@ -18,7 +18,7 @@
         -4  el usuario no existe
 
     Lo usan: 3.DataLayer/Repositories/UserDL.cs y AuthDL.cs
-    Endpoints: /system/users/*  (solo rol Administrador)
+    Endpoints: /system/users/...  (solo rol Administrador)
 */
 USE LUNG_XAI;
 GO

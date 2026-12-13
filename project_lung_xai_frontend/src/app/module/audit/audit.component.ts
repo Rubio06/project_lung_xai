@@ -40,6 +40,11 @@ const ACTION_ICONS: Record<string, string> = {
     ROL_ACTIVADO: 'M12 2v10M18.4 6.6a9 9 0 11-12.8 0',
     ROL_DESACTIVADO: 'M12 2v10M18.4 6.6a9 9 0 11-12.8 0',
     SESIONES_CERRADAS: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
+    USUARIO_ELIMINADO: 'M15 19a6 6 0 00-12 0M9 11a4 4 0 100-8 4 4 0 000 8zM16 11h6',
+    PACIENTE_CREADO: 'M15 19a6 6 0 00-12 0M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M16 11h6',
+    PACIENTE_EDITADO: 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z',
+    PACIENTE_ACTIVADO: 'M12 2v10M18.4 6.6a9 9 0 11-12.8 0',
+    PACIENTE_DESACTIVADO: 'M12 2v10M18.4 6.6a9 9 0 11-12.8 0',
 };
 
 const EMPTY_FILTERS: AuditFilters = {
@@ -183,6 +188,7 @@ export class AuditComponent implements OnInit {
     categoryClass(category: AuditCategory): string {
         if (category === 'ACCESO') return 'bg-[#e0e9f5] text-[#14284f]';
         if (category === 'PERMISOS') return 'bg-[#d3efe9] text-[#115e59]';
+        if (category === 'PACIENTES') return 'bg-[#fdebd8] text-[#8a3a0c]';
         return 'bg-[#ede7fb] text-[#5b21b6]';
     }
 

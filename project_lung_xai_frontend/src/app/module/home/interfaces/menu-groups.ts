@@ -7,10 +7,11 @@ import { ResponseRoute } from './home.interface';
  * Los grupos sin opciones para el rol del usuario no se muestran.
  */
 export const MENU_GROUPS: { label: string; paths: string[] }[] = [
-    { label: 'General', paths: ['dashboard'] },
-    { label: 'Diagnóstico', paths: ['prediction', 'history', 'patients'] },
-    { label: 'Análisis', paths: ['reports', 'statistics'] },
-    { label: 'Administración', paths: ['users', 'permissions', 'audit', 'configuration'] },
+    { label: 'General', paths: ['dashboard', 'worklist'] },
+    { label: 'Diagnóstico', paths: ['patients', 'cases', 'reports'] },
+    { label: 'Análisis', paths: ['statistics'] },
+    { label: 'Administración', paths: ['users', 'permissions', 'audit'] },
+    { label: 'Cuenta', paths: ['account'] },
 ];
 
 export interface MenuGroup {

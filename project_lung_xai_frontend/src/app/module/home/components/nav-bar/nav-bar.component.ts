@@ -9,13 +9,6 @@ import { environment } from '@environments/environment';
 import { ResponseRoute } from '../../interfaces/home.interface';
 import { MENU_GROUPS } from '../../interfaces/menu-groups';
 
-// Nombre de cada rol (cod_role de ROLE_USER)
-const ROLES: Record<number, string> = {
-    1: 'Administrador',
-    2: 'Médico Patólogo',
-    3: 'Investigador',
-};
-
 @Component({
     selector: 'app-nav-bar',
     imports: [IconsComponent, RouterLink],
@@ -57,7 +50,8 @@ export class NavBarComponent {
 
     fullName = computed(() => `${this.user()?.name ?? ''} ${this.user()?.first_name ?? ''}`.trim());
 
-    roleName = computed(() => ROLES[this.user()?.cod_role ?? 0] ?? '');
+    /** Nombre del rol tal como esta en la BD (sirve tambien para los roles creados desde "Roles y permisos") */
+    roleName = computed(() => this.user()?.name_role ?? '');
 
     /** Iniciales para el avatar cuando no hay foto. Ej: "Enoc Rubio" -> "ER" */
     initials = computed(() => {

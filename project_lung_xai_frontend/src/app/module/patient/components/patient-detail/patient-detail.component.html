@@ -1,0 +1,300 @@
+<!-- Ficha del paciente seleccionado o formulario de nuevo paciente -->
+<section aria-label="Ficha del paciente"
+    class="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+    @if (hasPatient()) {
+        <!-- Cabecera de la ficha -->
+        <div class="flex flex-wrap items-center gap-5 border-b border-slate-100 bg-slate-50 px-7 py-6">
+            @if (mode() === 'create') {
+                <div class="flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-dashed border-[#1d4e89] text-3xl text-[#1d4e89]">+</div>
+                <div class="min-w-[200px] flex-1">
+                    <h2 class="text-[22px] font-bold">Nuevo paciente</h2>
+                    <p class="text-sm text-slate-600">Los campos con * son obligatorios.</p>
+                </div>
+            } @else if (selectedPatient(); as p) {
+                <div class="flex h-[72px] w-[72px] items-center justify-center rounded-full text-[22px] font-bold ring-4 ring-white"
+                    [style.background-color]="avatar(p).bg" [style.color]="avatar(p).fg">
+                    {{ initials(p) }}
+                </div>
+                <div class="min-w-[200px] flex-1">
+                    <h2 class="text-[22px] font-bold">{{ fullName(p) }}</h2>
+                    <div class="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
+                        <span class="rounded-full bg-[#e0e9f5] px-2.5 py-0.5 font-semibold text-[#14284f]">{{ p.cod_document_type }} {{ p.document_number }}</span>
+                        @if (p.state === STATES.ACTIVO) {
+                            <span class="rounded-full bg-green-100 px-2.5 py-0.5 font-semibold text-green-800">Activo</span>
+                        } @else {
+                            <span class="rounded-full bg-slate-200 px-2.5 py-0.5 font-semibold text-slate-700">Inactivo</span>
+                        }
+                        <span>{{ age(p.birth_date) }} años · {{ sexLabel(p.sex) }}</span>
+                        @if (p.clinical_record) {
+                            <span>· HC {{ p.clinical_record }}</span>
+                        }
+                        @if (location(p); as loc) {
+                            <span>· {{ loc }}</span>
+                        }
+                    </div>
+                    <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[13px] text-slate-500">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                        Registrado por <span class="font-semibold text-slate-700">{{ p.user_created }}</span>
+                        el {{ p.creation_date | date: 'dd/MM/yyyy HH:mm' }}
+                        @if (p.modification_date) {
+                            · Última edición: {{ p.modifying_user }} el {{ p.modification_date | date: 'dd/MM/yyyy HH:mm' }}
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Formulario -->
+        <form class="flex flex-col gap-6 px-7 py-6" [formGroup]="patientForm" (ngSubmit)="save()" novalidate>
+
+            <!-- ============ Identificacion ============ -->
+            <fieldset class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <legend class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Identificación</legend>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-doc-type">Tipo de documento *</label>
+                    <select id="p-doc-type" class="select select-bordered lx-input w-full" formControlName="cod_document_type">
+                        @for (d of catalogs().document_types; track d.cod_document_type) {
+                            <option [value]="d.cod_document_type">{{ d.name }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-doc-number">Número de documento *</label>
+                    <input id="p-doc-number" class="input input-bordered lx-input w-full" formControlName="document_number"
+                        autocomplete="off" [class.input-error]="isDocumentInvalid()" [placeholder]="documentHint()" />
+                    @if (isDocumentInvalid()) {
+                        <span class="text-xs text-error">Debe tener {{ documentHint() }}.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5 md:col-span-2">
+                    <label class="lx-field-label" for="p-hc">N.º de historia clínica</label>
+                    <input id="p-hc" class="input input-bordered lx-input w-full md:w-1/2" formControlName="clinical_record"
+                        autocomplete="off" placeholder="Opcional" [class.input-error]="isInvalid('clinical_record')" />
+                    @if (isInvalid('clinical_record')) {
+                        <span class="text-xs text-error">Solo letras, números y guiones (máximo 30).</span>
+                    }
+                </div>
+            </fieldset>
+
+            <!-- ============ Datos personales ============ -->
+            <fieldset class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <legend class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Datos personales</legend>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-names">Nombres *</label>
+                    <input id="p-names" class="input input-bordered lx-input w-full" formControlName="names"
+                        autocomplete="off" placeholder="Ej. María Elena" [class.input-error]="isInvalid('names')" />
+                    @if (isInvalid('names')) {
+                        <span class="text-xs text-error">Entre 2 y 100 letras.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-paternal">Apellido paterno *</label>
+                    <input id="p-paternal" class="input input-bordered lx-input w-full" formControlName="paternal_last_name"
+                        autocomplete="off" placeholder="Ej. Pérez" [class.input-error]="isInvalid('paternal_last_name')" />
+                    @if (isInvalid('paternal_last_name')) {
+                        <span class="text-xs text-error">Entre 2 y 75 letras.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-maternal">Apellido materno</label>
+                    <input id="p-maternal" class="input input-bordered lx-input w-full" formControlName="maternal_last_name"
+                        autocomplete="off" placeholder="Ej. Gómez (opcional)" [class.input-error]="isInvalid('maternal_last_name')" />
+                    @if (isInvalid('maternal_last_name')) {
+                        <span class="text-xs text-error">Entre 2 y 75 letras.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-birth">Fecha de nacimiento *</label>
+                    <input id="p-birth" type="date" class="input input-bordered lx-input w-full" formControlName="birth_date"
+                        [max]="today" [class.input-error]="isInvalid('birth_date')" />
+                    @if (isInvalid('birth_date')) {
+                        <span class="text-xs text-error">Ingresa una fecha válida (no futura).</span>
+                    } @else if (formAge() !== null) {
+                        <span class="text-xs text-slate-500">{{ formAge() }} años</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <span class="lx-field-label" id="p-sex-label">Sexo *</span>
+                    <div class="flex gap-2" role="radiogroup" aria-labelledby="p-sex-label">
+                        @for (s of SEXES; track s.value) {
+                            <label class="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-sm transition"
+                                [class]="patientForm.controls.sex.value === s.value ? 'border-[#1d4e89] bg-[#e0e9f5] font-semibold text-[#14284f]' : (isInvalid('sex') ? 'border-error' : 'border-slate-200 hover:border-[#c7d5ea]')">
+                                <input type="radio" class="radio radio-sm radio-primary" formControlName="sex" [value]="s.value" />
+                                {{ s.label }}
+                            </label>
+                        }
+                    </div>
+                    @if (isInvalid('sex')) {
+                        <span class="text-xs text-error">Selecciona el sexo.</span>
+                    }
+                </div>
+            </fieldset>
+
+            <!-- ============ Contacto ============ -->
+            <fieldset class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <legend class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Contacto</legend>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-phone">Teléfono</label>
+                    <input id="p-phone" type="tel" class="input input-bordered lx-input w-full" formControlName="phone"
+                        autocomplete="off" placeholder="Ej. 987 654 321" [class.input-error]="isInvalid('phone')" />
+                    @if (isInvalid('phone')) {
+                        <span class="text-xs text-error">Entre 6 y 20 dígitos.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-email">Correo electrónico</label>
+                    <input id="p-email" type="email" class="input input-bordered lx-input w-full" formControlName="email"
+                        autocomplete="off" placeholder="nombre@dominio.com" [class.input-error]="isInvalid('email')" />
+                    @if (isInvalid('email')) {
+                        <span class="text-xs text-error">Ingresa un correo válido.</span>
+                    }
+                </div>
+
+            </fieldset>
+
+            <!-- ============ Ubicacion (ubigeo INEI) ============ -->
+            <fieldset class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <legend class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Lugar de residencia</legend>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-dep">Departamento</label>
+                    <select id="p-dep" class="select select-bordered lx-input w-full" formControlName="cod_department">
+                        <option value="">Sin registrar</option>
+                        @for (d of catalogs().departments; track d.code) {
+                            <option [value]="d.code">{{ titleCase(d.name) }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-prov">Provincia</label>
+                    <select id="p-prov" class="select select-bordered lx-input w-full" formControlName="cod_province"
+                        [attr.disabled]="!patientForm.controls.cod_department.value || loadingProvinces() ? '' : null">
+                        <option value="">{{ loadingProvinces() ? 'Cargando...' : 'Selecciona' }}</option>
+                        @for (pr of provinces(); track pr.code) {
+                            <option [value]="pr.code" [selected]="pr.code === patientForm.controls.cod_province.value">{{ titleCase(pr.name) }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-dist">Distrito</label>
+                    <select id="p-dist" class="select select-bordered lx-input w-full" formControlName="cod_district"
+                        [attr.disabled]="!patientForm.controls.cod_province.value || loadingDistricts() ? '' : null"
+                        [class.select-error]="submitted() && isLocationIncomplete()">
+                        <option value="">{{ loadingDistricts() ? 'Cargando...' : 'Selecciona' }}</option>
+                        @for (di of districts(); track di.code) {
+                            <option [value]="di.code" [selected]="di.code === patientForm.controls.cod_district.value">{{ titleCase(di.name) }}</option>
+                        }
+                    </select>
+                    @if (submitted() && isLocationIncomplete()) {
+                        <span class="text-xs text-error">Completa provincia y distrito, o deja el departamento sin registrar.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-1.5 md:col-span-3">
+                    <label class="lx-field-label" for="p-address">Dirección</label>
+                    <input id="p-address" class="input input-bordered lx-input w-full" formControlName="address"
+                        autocomplete="off" placeholder="Calle, número, urbanización (opcional)" />
+                </div>
+            </fieldset>
+
+            <!-- ============ Antecedentes ============ -->
+            <fieldset class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <legend class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Antecedentes y atención</legend>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-smoking">Tabaquismo</label>
+                    <select id="p-smoking" class="select select-bordered lx-input w-full" formControlName="cod_smoking_status">
+                        <option value="">Sin registrar</option>
+                        @for (s of catalogs().smoking_statuses; track s.code) {
+                            <option [value]="s.code">{{ s.name }}</option>
+                        }
+                    </select>
+                    <span class="text-xs text-slate-500">Principal factor de riesgo del cáncer de pulmón.</span>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-physician">Médico tratante</label>
+                    <input id="p-physician" class="input input-bordered lx-input w-full" formControlName="treating_physician"
+                        autocomplete="off" placeholder="Ej. Dr. Juan Torres (Neumología)" />
+                </div>
+
+                <div class="flex flex-col gap-1.5 md:col-span-2">
+                    <label class="lx-field-label" for="p-notes">Observaciones</label>
+                    <textarea id="p-notes" rows="3" class="textarea textarea-bordered lx-input w-full" formControlName="notes"
+                        placeholder="Antecedentes relevantes: exposición laboral, antecedentes familiares, estudios previos..."
+                        [class.textarea-error]="isInvalid('notes')"></textarea>
+                    <span class="self-end text-xs" [class]="notesLength() > 500 ? 'text-error' : 'text-slate-500'">{{ notesLength() }}/500</span>
+                </div>
+            </fieldset>
+
+            <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+                <button type="button"
+                    class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0f1e3d]"
+                    (click)="discard()">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>
+                    {{ mode() === 'create' ? 'Cancelar' : 'Descartar' }}
+                </button>
+                <button type="submit"
+                    class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1d4e89] px-5 text-sm font-semibold text-white shadow-md shadow-[#1d4e89]/25 transition hover:bg-[#14284f] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                    [disabled]="isSaving()">
+                    @if (isSaving()) {
+                        <span class="loading loading-spinner loading-sm"></span>
+                    } @else {
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+                    }
+                    {{ mode() === 'create' ? 'Registrar paciente' : 'Guardar cambios' }}
+                </button>
+            </div>
+        </form>
+
+        <!-- Estado (solo al editar) -->
+        @if (mode() === 'edit' && selectedPatient(); as p) {
+            <div class="mx-7 mb-6 flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 p-4">
+                <div class="min-w-[220px] flex-1">
+                    <p class="font-bold">{{ p.state === STATES.ACTIVO ? 'Paciente activo' : 'Paciente inactivo' }}</p>
+                    <p class="text-[13px] text-slate-600">
+                        Los pacientes no se eliminan: al desactivarlos se conservan sus datos y sus casos.
+                    </p>
+                </div>
+                @if (p.state === STATES.ACTIVO) {
+                    <button type="button"
+                        class="inline-flex h-10 items-center gap-2 rounded-xl border border-[#8b1e3f]/30 px-4 text-sm font-semibold text-[#8b1e3f] transition hover:bg-[#8b1e3f]/[0.06]"
+                        (click)="toggleState(p)">
+                        Desactivar paciente
+                    </button>
+                } @else {
+                    <button type="button"
+                        class="inline-flex h-10 items-center gap-2 rounded-xl bg-[#059669] px-4 text-sm font-semibold text-white transition hover:bg-[#047857]"
+                        (click)="toggleState(p)">
+                        Activar paciente
+                    </button>
+                }
+            </div>
+        }
+    } @else if (isLoading()) {
+        <div class="flex items-center justify-center gap-3 p-12 text-slate-500">
+            <span class="loading loading-spinner loading-md"></span> Cargando...
+        </div>
+    } @else {
+        <div class="flex flex-col items-center gap-3 px-6 py-16 text-center">
+            <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e0e9f5] text-[#1d4e89]">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M19 8v6M16 11h6" /></svg>
+            </span>
+            <h2 class="text-lg font-bold">Selecciona un paciente</h2>
+            <p class="max-w-sm text-sm text-slate-600">Elige un paciente de la lista para ver su ficha, o registra uno nuevo con el botón +.</p>
+        </div>
+    }
+</section>

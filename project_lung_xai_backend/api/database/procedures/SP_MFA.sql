@@ -24,6 +24,15 @@ BEGIN
 END
 GO
 
+-- Roles nuevos: MFA obligatorio por defecto (los existentes conservan su valor)
+IF EXISTS (SELECT 1 FROM sys.default_constraints
+           WHERE name = 'DF_ROLE_USER_mfa_required' AND definition = '((0))')
+BEGIN
+    ALTER TABLE dbo.ROLE_USER DROP CONSTRAINT DF_ROLE_USER_mfa_required;
+    ALTER TABLE dbo.ROLE_USER ADD CONSTRAINT DF_ROLE_USER_mfa_required DEFAULT 1 FOR mfa_required;
+END
+GO
+
 -- Administrador: MFA obligatorio
 UPDATE dbo.ROLE_USER SET mfa_required = 1 WHERE cod_role = 1;
 GO
@@ -164,7 +173,7 @@ CREATE OR ALTER PROCEDURE dbo.SP_INSERT_ROLE
     @name        VARCHAR(50),
     @description VARCHAR(200),
     @user        VARCHAR(20),
-    @mfa_required BIT = 0
+    @mfa_required BIT = 1
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -188,7 +197,7 @@ CREATE OR ALTER PROCEDURE dbo.SP_UPDATE_ROLE
     @name        VARCHAR(50),
     @description VARCHAR(200),
     @user        VARCHAR(20),
-    @mfa_required BIT = 0
+    @mfa_required BIT = 1
 AS
 BEGIN
     SET NOCOUNT ON;

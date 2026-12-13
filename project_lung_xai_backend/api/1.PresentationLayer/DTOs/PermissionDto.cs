@@ -12,7 +12,7 @@ namespace _1.PresentationLayer.DTOs
         public string? description { get; set; }
 
         /// <summary>Los usuarios del rol deben usar verificacion en dos pasos</summary>
-        public bool mfa_required { get; set; }
+        public bool mfa_required { get; set; } = true;
     }
 
     public class UpdateRoleStateDto

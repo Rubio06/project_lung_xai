@@ -12,6 +12,12 @@ export const ICONS: Record<string, string> = {
 
     user: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
 
+    // Bandeja de trabajo: bandeja de entrada
+    worklist: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z',
+
+    // Casos: carpeta con microscopio (muestra + analisis)
+    cases: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM10 11.5h4M12 11.5v5M9.5 16.5h5',
+
     hamburges: 'M4 6h16M4 12h16M4 18h16',
 
     dasboard: 'M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.5z',

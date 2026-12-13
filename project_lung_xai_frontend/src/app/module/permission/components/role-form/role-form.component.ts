@@ -30,7 +30,7 @@ export class RoleFormComponent {
     roleForm = this.fb.nonNullable.group({
         name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50)]],
         description: ['', [Validators.maxLength(200)]],
-        mfa_required: [false],
+        mfa_required: [true],
     });
 
     constructor() {
@@ -41,7 +41,7 @@ export class RoleFormComponent {
                 this.roleForm.reset(
                     role
                         ? { name: role.name, description: role.description ?? '', mfa_required: role.mfa_required }
-                        : { name: '', description: '', mfa_required: false },
+                        : { name: '', description: '', mfa_required: true },
                 );
             });
         });

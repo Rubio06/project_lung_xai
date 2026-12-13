@@ -1,1 +1,39 @@
-<h1>Hola patient</h1>
+<!-- Diseño "lista + detalle": pacientes a la izquierda, ficha editable a la derecha -->
+<div class="flex flex-wrap items-start gap-5 p-1 text-[#0f1e3d] md:p-3">
+
+    <!-- ===================== TITULO DE LA PAGINA ===================== -->
+    <app-page-header section="Diagnóstico" heading="Pacientes"
+        description="Registra a los pacientes y mantén su ficha al día antes de crear sus casos.">
+        <svg pageIcon class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 20h5v-2a4 4 0 0 0-3-3.87M9 20H4v-2a4 4 0 0 1 3-3.87m6-5.13a4 4 0 1 1-8 0 4 4 0 0 1 8 0zm6 2a4 4 0 1 0-8 0" />
+        </svg>
+
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e0e9f5] px-3 py-1.5 text-xs font-semibold text-[#14284f]">
+            <span class="text-sm font-bold">{{ total() }}</span>
+            {{ filters().state === 'INA' ? (total() === 1 ? 'inactivo' : 'inactivos') : filters().state === 'ACT' ? (total() === 1 ? 'activo' : 'activos') : (total() === 1 ? 'paciente' : 'pacientes') }}
+        </span>
+    </app-page-header>
+
+    <!-- ===================== LISTA ===================== -->
+    <app-patient-list
+        [patients]="patients()"
+        [total]="total()"
+        [selectedId]="selectedPatient()?.cod_patient ?? null"
+        [creating]="mode() === 'create'"
+        [isLoading]="isLoading()"
+        [loadError]="loadError()"
+        [(filters)]="filters"
+        [(page)]="page"
+        [(pageSize)]="pageSize"
+        (select)="onSelect($event)"
+        (create)="onCreate()"
+        (retry)="loadPage()" />
+
+    <!-- ===================== FICHA ===================== -->
+    <app-patient-detail
+        [selectedPatient]="selectedPatient()"
+        [mode]="mode()"
+        [isLoading]="isLoading()"
+        (changed)="onChanged($event)"
+        (cancelCreate)="onCancelCreate()" />
+</div>

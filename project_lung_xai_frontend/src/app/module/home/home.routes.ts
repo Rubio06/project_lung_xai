@@ -1,77 +1,91 @@
 import { Routes } from "@angular/router";
 import { HomeComponent } from "./pages/home.component";
-import { DasboardComponent } from "../dasboard/dasboard.component";
-import { HomeGuard } from "../../core/guards/Home.guard";
-import { HistoricComponent } from "../historic/historic.component";
-import { PredictionComponent } from "../prediction/prediction.component";
 import { PatientComponent } from "../patient/patient.component";
-import { StadisticComponent } from "../stadistic/stadistic.component";
 import { UserComponent } from "../user/user.component";
 import { AdminGuard } from "../../core/guards/admin.guard";
 import { AuditComponent } from "../audit/audit.component";
 import { PermissionComponent } from "../permission/permission.component";
 import { RoleRouteGuard } from "../../core/guards/role-route.guard";
+import { ComingSoonComponent } from "../../shared/components/coming-soon/coming-soon.component";
 
-
+/**
+ * Pantallas del sistema. Cada "path" es el route_path de ROUTE_SYSTEM.
+ * RoleRouteGuard: solo entra si el rol tiene la pantalla en "Roles y permisos"
+ * (el backend lo vuelve a comprobar con [RequireRoute] en cada controlador).
+ * Los modulos aun no construidos muestran ComingSoonComponent con el texto de "data".
+ */
 export const homeRoutes: Routes = [
     {
         path: '',
         component: HomeComponent,
         children: [
+            // ---------------- General
             {
-                // RoleRouteGuard: solo si el rol tiene la pantalla en "Roles y permisos"
                 path: 'dashboard',
-                component: DasboardComponent,
+                component: ComingSoonComponent,
                 canMatch: [RoleRouteGuard],
+                data: { section: 'General', title: 'Inicio', description: 'Resumen del día según tu rol: casos pendientes y avisos.' },
+            },
+            {
+                path: 'worklist',
+                component: ComingSoonComponent,
+                canMatch: [RoleRouteGuard],
+                data: { section: 'General', title: 'Bandeja de trabajo', description: 'Los casos que te tocan: cargar imágenes, revisar o dar segunda opinión.' },
             },
 
+            // ---------------- Diagnostico
             {
-                path: 'prediction',
-                canMatch: [RoleRouteGuard],
-                children: [
-                    {
-                        path: 'new',
-                        component: PredictionComponent,  // <-- vuelve a agregar esto
-                        canMatch: [RoleRouteGuard],
-                        children: [
-                            { path: 'type', component: StadisticComponent },
-                            { path: 'anty', component: StadisticComponent },
-                        ]
-                    },
-                    { path: 'result', component: PatientComponent, canMatch: [RoleRouteGuard] }
-                ]
-            },
-            {
-                path: 'history',
-                component: HistoricComponent,
+                path: 'patients',
+                component: PatientComponent,
                 canMatch: [RoleRouteGuard],
             },
             {
-                // Solo Administrador (el backend lo vuelve a comprobar en cada peticion)
+                path: 'cases',
+                component: ComingSoonComponent,
+                canMatch: [RoleRouteGuard],
+                data: { section: 'Diagnóstico', title: 'Casos', description: 'Muestras, imágenes, análisis con IA y diagnóstico del patólogo.' },
+            },
+            {
+                path: 'reports',
+                component: ComingSoonComponent,
+                canMatch: [RoleRouteGuard],
+                data: { section: 'Diagnóstico', title: 'Informes', description: 'Informes anatomopatológicos firmados.' },
+            },
+
+            // ---------------- Analisis
+            {
+                path: 'statistics',
+                component: ComingSoonComponent,
+                canMatch: [RoleRouteGuard],
+                data: { section: 'Análisis', title: 'Estadísticas', description: 'Indicadores del servicio y del modelo de IA.' },
+            },
+
+            // ---------------- Administracion (solo Administrador; el backend lo vuelve a comprobar)
+            {
                 path: 'users',
                 component: UserComponent,
                 canMatch: [AdminGuard],
             },
             {
-                // Solo Administrador: que pantallas ve cada rol
                 path: 'permissions',
                 component: PermissionComponent,
                 canMatch: [AdminGuard],
             },
             {
-                // Solo Administrador, solo lectura
+                // Solo lectura
                 path: 'audit',
                 component: AuditComponent,
                 canMatch: [AdminGuard],
             },
-            // {
-            //     path: '',
-            //     redirectTo: 'dashboard',
-            //     pathMatch: 'full',
-            // }
+
+            // ---------------- Cuenta
+            {
+                path: 'account',
+                component: ComingSoonComponent,
+                canMatch: [RoleRouteGuard],
+                data: { section: 'Cuenta', title: 'Mi cuenta', description: 'Tus datos, tu contraseña y tu verificación en dos pasos.' },
+            },
         ]
     },
-
-
 ]
 export default homeRoutes;

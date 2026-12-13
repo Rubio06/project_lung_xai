@@ -1,4 +1,4 @@
-export type AuditCategory = 'ACCESO' | 'USUARIOS' | 'PERMISOS';
+export type AuditCategory = 'ACCESO' | 'USUARIOS' | 'PERMISOS' | 'PACIENTES';
 
 export interface AuditEvent {
     cod_audit: number;
@@ -37,6 +37,7 @@ export const AUDIT_CATEGORIES: { value: AuditCategory; label: string }[] = [
     { value: 'ACCESO', label: 'Accesos' },
     { value: 'USUARIOS', label: 'Usuarios' },
     { value: 'PERMISOS', label: 'Permisos' },
+    { value: 'PACIENTES', label: 'Pacientes' },
 ];
 
 export const AUDIT_ACTIONS: { value: string; label: string; category: AuditCategory }[] = [
@@ -59,9 +60,14 @@ export const AUDIT_ACTIONS: { value: string; label: string; category: AuditCateg
     { value: 'SESIONES_CERRADAS', label: 'Sesiones cerradas', category: 'USUARIOS' },
     { value: 'USUARIO_DESBLOQUEADO', label: 'Usuario desbloqueado', category: 'USUARIOS' },
     { value: 'MFA_RESTABLECIDO', label: 'Verificación en dos pasos restablecida', category: 'USUARIOS' },
+    { value: 'USUARIO_ELIMINADO', label: 'Usuarios eliminados', category: 'USUARIOS' },
     { value: 'PERMISOS_ACTUALIZADOS', label: 'Permisos actualizados', category: 'PERMISOS' },
     { value: 'ROL_CREADO', label: 'Rol creado', category: 'PERMISOS' },
     { value: 'ROL_EDITADO', label: 'Rol editado', category: 'PERMISOS' },
     { value: 'ROL_ACTIVADO', label: 'Rol activado', category: 'PERMISOS' },
     { value: 'ROL_DESACTIVADO', label: 'Rol desactivado', category: 'PERMISOS' },
+    { value: 'PACIENTE_CREADO', label: 'Paciente registrado', category: 'PACIENTES' },
+    { value: 'PACIENTE_EDITADO', label: 'Paciente editado', category: 'PACIENTES' },
+    { value: 'PACIENTE_ACTIVADO', label: 'Paciente activado', category: 'PACIENTES' },
+    { value: 'PACIENTE_DESACTIVADO', label: 'Paciente desactivado', category: 'PACIENTES' },
 ];

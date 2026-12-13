@@ -6,6 +6,7 @@ namespace _4.Common.Constants
         public const string Acceso = "ACCESO";
         public const string Usuarios = "USUARIOS";
         public const string Permisos = "PERMISOS";
+        public const string Pacientes = "PACIENTES";
     }
 
     /// <summary>Acciones de AUDIT_LOG.action (el frontend tiene la misma lista para los filtros).</summary>
@@ -40,5 +41,11 @@ namespace _4.Common.Constants
         public const string RolEditado = "ROL_EDITADO";
         public const string RolActivado = "ROL_ACTIVADO";
         public const string RolDesactivado = "ROL_DESACTIVADO";
+
+        // Pacientes
+        public const string PacienteCreado = "PACIENTE_CREADO";
+        public const string PacienteEditado = "PACIENTE_EDITADO";
+        public const string PacienteActivado = "PACIENTE_ACTIVADO";
+        public const string PacienteDesactivado = "PACIENTE_DESACTIVADO";
     }
 }

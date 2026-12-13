@@ -1,0 +1,93 @@
+<!-- Lista de pacientes: buscador, filtro de estado, filas y paginacion (en el servidor) -->
+<section aria-label="Lista de pacientes"
+    class="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div class="flex flex-col gap-3 border-b border-slate-100 p-4">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold">
+                Pacientes <span class="text-sm font-medium text-slate-500">· {{ total() }}</span>
+            </h2>
+            <button type="button" aria-label="Nuevo paciente" title="Nuevo paciente"
+                class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#1d4e89] text-white transition hover:bg-[#0f1e3d]"
+                (click)="create.emit()">
+                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+        </div>
+        <label class="input input-bordered lx-input flex w-full items-center gap-2">
+            <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <span class="sr-only">Buscar paciente</span>
+            <input type="search" class="grow" placeholder="Documento, historia clínica o nombre"
+                [value]="searchText()" (input)="onSearch($any($event.target).value)" />
+        </label>
+        <div class="flex items-center gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold" role="group" aria-label="Filtrar por estado">
+            @for (option of [{ v: '', l: 'Todos' }, { v: 'ACT', l: 'Activos' }, { v: 'INA', l: 'Inactivos' }]; track option.v) {
+                <button type="button"
+                    class="flex-1 rounded-lg px-3 py-1.5 transition"
+                    [class]="filters().state === option.v ? 'bg-white text-[#14284f] shadow-sm' : 'text-slate-600 hover:text-[#14284f]'"
+                    [attr.aria-pressed]="filters().state === option.v"
+                    (click)="onState(option.v)">
+                    {{ option.l }}
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (isLoading() && patients().length === 0) {
+        <div class="flex items-center justify-center gap-3 p-8 text-slate-500">
+            <span class="loading loading-spinner loading-md"></span> Cargando...
+        </div>
+    } @else if (loadError()) {
+        <div class="flex flex-col items-center gap-3 p-8 text-center">
+            <p class="text-error">{{ loadError() }}</p>
+            <button type="button" class="btn btn-sm btn-outline" (click)="retry.emit()">Reintentar</button>
+        </div>
+    } @else {
+        <ul class="flex flex-col gap-0.5 p-2" [class.opacity-60]="isLoading()">
+            @if (creating()) {
+                <li class="flex items-center gap-3 rounded-xl bg-[#e0e9f5] px-3 py-2.5 shadow-[inset_3px_0_0_#1d4e89]">
+                    <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border-2 border-dashed border-[#1d4e89] text-[#1d4e89]">+</span>
+                    <span class="font-semibold">Nuevo paciente</span>
+                </li>
+            }
+            @for (patient of patients(); track patient.cod_patient) {
+                <li>
+                    <button type="button" [class]="itemClass(patient)"
+                        [attr.aria-current]="patient.cod_patient === selectedId() ? 'true' : null"
+                        (click)="select.emit(patient)">
+                        <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold ring-2 ring-white"
+                            [style.background-color]="avatar(patient).bg" [style.color]="avatar(patient).fg">
+                            {{ initials(patient) }}
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate font-semibold">{{ fullName(patient) }}</span>
+                            <span class="block truncate text-xs text-slate-500">
+                                {{ document(patient) }} · {{ age(patient.birth_date) }} años
+                                @if (patient.clinical_record) { · HC {{ patient.clinical_record }} }
+                            </span>
+                        </span>
+                        @if (patient.state !== STATES.ACTIVO) {
+                            <span class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600">Inactivo</span>
+                        }
+                    </button>
+                </li>
+            } @empty {
+                @if (!creating()) {
+                    <li class="p-6 text-center text-sm text-slate-500">
+                        @if (filters().search || filters().state) {
+                            No hay pacientes que coincidan.
+                        } @else {
+                            Aún no hay pacientes registrados. Usa el botón + para registrar el primero.
+                        }
+                    </li>
+                }
+            }
+        </ul>
+
+        <!-- Paginacion reutilizable: el total viene del servidor -->
+        @if (total() > 0) {
+            <div class="border-t border-slate-100 px-4 py-3">
+                <app-pagination [total]="total()" [(pageSize)]="pageSize" [(page)]="page"
+                    itemLabel="pacientes" [compact]="true" />
+            </div>
+        }
+    }
+</section>

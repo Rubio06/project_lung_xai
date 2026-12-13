@@ -24,6 +24,7 @@ namespace _1.PresentationLayer.Extensions
             services.AddScoped<IAuditDL, AuditDL>();
             services.AddScoped<IUserDL, UserDL>();
             services.AddScoped<IPermissionDL, PermissionDL>();
+            services.AddScoped<IPatientDL, PatientDL>();
 
             return services;
         }
@@ -34,6 +35,7 @@ namespace _1.PresentationLayer.Extensions
             services.AddScoped<IHomeBL, HomeBL>();
             services.AddScoped<IUserBL, UserBL>();
             services.AddScoped<IPermissionBL, PermissionBL>();
+            services.AddScoped<IPatientBL, PatientBL>();
 
             // Auditoria: el contexto (usuario, IP) sale del HttpContext de la peticion
             services.AddHttpContextAccessor();
