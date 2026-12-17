@@ -42,11 +42,60 @@
                         }
                     </div>
                 </div>
+                @if (permissions().manage) {
+                    @if (p.state === STATES.ACTIVO) {
+                        <button type="button"
+                            class="inline-flex h-11 items-center rounded-xl border border-[#8b1e3f]/40 bg-white px-4 text-sm font-semibold text-[#8b1e3f] transition hover:bg-[#8b1e3f]/[0.06]"
+                            (click)="toggleState(p)">
+                            Desactivar
+                        </button>
+                    } @else {
+                        <button type="button"
+                            class="inline-flex h-11 items-center rounded-xl bg-[#059669] px-4 text-sm font-semibold text-white transition hover:bg-[#047857]"
+                            (click)="toggleState(p)">
+                            Activar
+                        </button>
+                    }
+                }
             }
         </div>
 
-        <!-- Formulario -->
+        @if (mode() === 'edit' && selectedPatient(); as p) {
+            <div class="flex flex-wrap gap-1 border-b border-slate-200 bg-slate-50 px-5" role="group" aria-label="Secciones de la ficha">
+                @for (t of tabs(); track t.id) {
+                    <button type="button" class="h-12 border-b-[3px] px-3 text-sm font-semibold transition"
+                        [class]="tab() === t.id ? 'border-[#1d4e89] text-[#14284f]' : 'border-transparent text-slate-600 hover:text-[#14284f]'"
+                        [attr.aria-pressed]="tab() === t.id"
+                        (click)="tab.set(t.id)">
+                        {{ t.label }}
+                    </button>
+                }
+            </div>
+
+            <div [class.hidden]="tab() !== 'cases'">
+                <app-patient-cases [codPatient]="p.cod_patient" (loaded)="cases.set($event)" />
+            </div>
+            <div [class.hidden]="tab() !== 'risk'">
+                <app-patient-risk [codPatient]="p.cod_patient" [canEdit]="permissions().risk" />
+            </div>
+        }
+
+        <!-- Datos personales (o formulario de nuevo paciente) -->
+        <div [class.hidden]="mode() === 'edit' && tab() !== 'data'">
         <form class="flex flex-col gap-6 px-7 py-6" [formGroup]="patientForm" (ngSubmit)="save()" novalidate>
+
+            @if (mode() === 'edit' && hasDeliveredReport() && permissions().edit) {
+                <div class="rounded-xl bg-[#e0e9f5] px-4 py-3 text-sm text-[#14284f]">
+                    <p class="font-bold">Identidad protegida</p>
+                    <p>
+                        @if (identityLocked()) {
+                            Este paciente tiene un informe entregado. Pide al jefe de Patología que corrija el documento, el nombre o la fecha de nacimiento.
+                        } @else {
+                            Este paciente tiene un informe entregado. Si corriges el documento, el nombre o la fecha de nacimiento, debes indicar el motivo.
+                        }
+                    </p>
+                </div>
+            }
 
             <!-- ============ Identificacion ============ -->
             <fieldset class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -180,7 +229,7 @@
                 <div class="flex flex-col gap-1.5">
                     <label class="lx-field-label" for="p-prov">Provincia</label>
                     <select id="p-prov" class="select select-bordered lx-input w-full" formControlName="cod_province"
-                        [attr.disabled]="!patientForm.controls.cod_department.value || loadingProvinces() ? '' : null">
+                        [attr.disabled]="!permissions().edit || !patientForm.controls.cod_department.value || loadingProvinces() ? '' : null">
                         <option value="">{{ loadingProvinces() ? 'Cargando...' : 'Selecciona' }}</option>
                         @for (pr of provinces(); track pr.code) {
                             <option [value]="pr.code" [selected]="pr.code === patientForm.controls.cod_province.value">{{ titleCase(pr.name) }}</option>
@@ -191,7 +240,7 @@
                 <div class="flex flex-col gap-1.5">
                     <label class="lx-field-label" for="p-dist">Distrito</label>
                     <select id="p-dist" class="select select-bordered lx-input w-full" formControlName="cod_district"
-                        [attr.disabled]="!patientForm.controls.cod_province.value || loadingDistricts() ? '' : null"
+                        [attr.disabled]="!permissions().edit || !patientForm.controls.cod_province.value || loadingDistricts() ? '' : null"
                         [class.select-error]="submitted() && isLocationIncomplete()">
                         <option value="">{{ loadingDistricts() ? 'Cargando...' : 'Selecciona' }}</option>
                         @for (di of districts(); track di.code) {
@@ -210,20 +259,9 @@
                 </div>
             </fieldset>
 
-            <!-- ============ Antecedentes ============ -->
+            <!-- ============ Atencion ============ -->
             <fieldset class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <legend class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Antecedentes y atención</legend>
-
-                <div class="flex flex-col gap-1.5">
-                    <label class="lx-field-label" for="p-smoking">Tabaquismo</label>
-                    <select id="p-smoking" class="select select-bordered lx-input w-full" formControlName="cod_smoking_status">
-                        <option value="">Sin registrar</option>
-                        @for (s of catalogs().smoking_statuses; track s.code) {
-                            <option [value]="s.code">{{ s.name }}</option>
-                        }
-                    </select>
-                    <span class="text-xs text-slate-500">Principal factor de riesgo del cáncer de pulmón.</span>
-                </div>
+                <legend class="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">Atención</legend>
 
                 <div class="flex flex-col gap-1.5">
                     <label class="lx-field-label" for="p-physician">Médico tratante</label>
@@ -234,12 +272,40 @@
                 <div class="flex flex-col gap-1.5 md:col-span-2">
                     <label class="lx-field-label" for="p-notes">Observaciones</label>
                     <textarea id="p-notes" rows="3" class="textarea textarea-bordered lx-input w-full" formControlName="notes"
-                        placeholder="Antecedentes relevantes: exposición laboral, antecedentes familiares, estudios previos..."
+                        placeholder="Síntomas, hallazgos o estudios previos relevantes..."
                         [class.textarea-error]="isInvalid('notes')"></textarea>
                     <span class="self-end text-xs" [class]="notesLength() > 500 ? 'text-error' : 'text-slate-500'">{{ notesLength() }}/500</span>
                 </div>
             </fieldset>
 
+            @if (needsReason()) {
+                <div class="flex flex-col gap-1.5">
+                    <label class="lx-field-label" for="p-reason">Motivo del cambio de identidad *</label>
+                    <input id="p-reason" class="input input-bordered lx-input w-full" autocomplete="off" maxlength="300"
+                        placeholder="Ej. Error al digitar el DNI" [class.input-error]="submitted() && reasonInvalid()"
+                        [value]="reason()" (input)="reason.set($any($event.target).value)" />
+                    <span class="text-xs" [class]="submitted() && reasonInvalid() ? 'text-error' : 'text-slate-500'">
+                        Al menos 5 caracteres. Queda registrado en la auditoría.
+                    </span>
+                </div>
+            }
+
+            @if (duplicates().length > 0) {
+                <div class="rounded-xl border border-[#e3c46f] bg-[#fff4d6] px-4 py-3 text-sm text-[#4a3500]" role="alert">
+                    <p class="font-bold">Puede que ya esté registrado</p>
+                    <p>Estos pacientes tienen los mismos apellidos y fecha de nacimiento:</p>
+                    <ul class="mt-2 flex flex-col gap-2">
+                        @for (d of duplicates(); track d.cod_patient) {
+                            <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <span class="mr-auto">{{ fullName(d) }} · {{ d.cod_document_type }} {{ d.document_number }}</span>
+                                <button type="button" class="btn btn-sm btn-outline" (click)="changed.emit(d.cod_patient)">Abrir ficha</button>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            @if (permissions().edit) {
             <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
                 <button type="button"
                     class="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0f1e3d]"
@@ -255,35 +321,12 @@
                     } @else {
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
                     }
-                    {{ mode() === 'create' ? 'Registrar paciente' : 'Guardar cambios' }}
+                    {{ mode() === 'edit' ? 'Guardar cambios' : duplicates().length > 0 ? 'Es otra persona, registrar' : 'Registrar paciente' }}
                 </button>
             </div>
+            }
         </form>
-
-        <!-- Estado (solo al editar) -->
-        @if (mode() === 'edit' && selectedPatient(); as p) {
-            <div class="mx-7 mb-6 flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 p-4">
-                <div class="min-w-[220px] flex-1">
-                    <p class="font-bold">{{ p.state === STATES.ACTIVO ? 'Paciente activo' : 'Paciente inactivo' }}</p>
-                    <p class="text-[13px] text-slate-600">
-                        Los pacientes no se eliminan: al desactivarlos se conservan sus datos y sus casos.
-                    </p>
-                </div>
-                @if (p.state === STATES.ACTIVO) {
-                    <button type="button"
-                        class="inline-flex h-10 items-center gap-2 rounded-xl border border-[#8b1e3f]/30 px-4 text-sm font-semibold text-[#8b1e3f] transition hover:bg-[#8b1e3f]/[0.06]"
-                        (click)="toggleState(p)">
-                        Desactivar paciente
-                    </button>
-                } @else {
-                    <button type="button"
-                        class="inline-flex h-10 items-center gap-2 rounded-xl bg-[#059669] px-4 text-sm font-semibold text-white transition hover:bg-[#047857]"
-                        (click)="toggleState(p)">
-                        Activar paciente
-                    </button>
-                }
-            </div>
-        }
+        </div>
     } @else if (isLoading()) {
         <div class="flex items-center justify-center gap-3 p-12 text-slate-500">
             <span class="loading loading-spinner loading-md"></span> Cargando...
@@ -294,7 +337,7 @@
                 <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M19 8v6M16 11h6" /></svg>
             </span>
             <h2 class="text-lg font-bold">Selecciona un paciente</h2>
-            <p class="max-w-sm text-sm text-slate-600">Elige un paciente de la lista para ver su ficha, o registra uno nuevo con el botón +.</p>
+            <p class="max-w-sm text-sm text-slate-600">Elige un paciente de la lista para ver su ficha{{ permissions().edit ? ', o registra uno nuevo con el botón +' : '' }}.</p>
         </div>
     }
 </section>

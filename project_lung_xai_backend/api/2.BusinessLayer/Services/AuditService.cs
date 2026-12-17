@@ -9,7 +9,7 @@ namespace _2.BusinessLayer.Services
 {
     public class AuditService : IAuditService
     {
-        private static readonly HashSet<string> Categories = new() { AuditCategories.Acceso, AuditCategories.Usuarios, AuditCategories.Permisos };
+        private static readonly HashSet<string> Categories = new() { AuditCategories.Acceso, AuditCategories.Usuarios, AuditCategories.Permisos, AuditCategories.Pacientes };
 
         private static readonly HashSet<string> Actions = new()
         {
@@ -20,6 +20,8 @@ namespace _2.BusinessLayer.Services
             AuditActions.UsuarioDesactivado, AuditActions.EnlacePasswordEnviado, AuditActions.SesionesCerradas,
             AuditActions.CuentaBloqueada, AuditActions.UsuarioDesbloqueado, AuditActions.PermisosActualizados,
             AuditActions.RolCreado, AuditActions.RolEditado, AuditActions.RolActivado, AuditActions.RolDesactivado,
+            AuditActions.PacienteCreado, AuditActions.PacienteEditado, AuditActions.PacienteActivado,
+            AuditActions.PacienteDesactivado, AuditActions.PacienteFactores,
         };
 
         private const int MaxPageSize = 100;

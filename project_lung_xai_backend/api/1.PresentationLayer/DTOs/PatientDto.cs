@@ -69,14 +69,53 @@ namespace _1.PresentationLayer.DTOs
         [StringLength(250, ErrorMessage = "La dirección no puede superar los 250 caracteres.")]
         public string? address { get; set; }
 
-        [StringLength(3, ErrorMessage = "El antecedente de tabaquismo no es válido.")]
-        public string? cod_smoking_status { get; set; }
-
         [StringLength(150, ErrorMessage = "El nombre del médico tratante no puede superar los 150 caracteres.")]
         public string? treating_physician { get; set; }
 
         [StringLength(500, ErrorMessage = "Las observaciones no pueden superar los 500 caracteres.")]
         public string? notes { get; set; }
+
+        /// <summary>Solo al crear: confirma que es otra persona pese al aviso de posible duplicado</summary>
+        public bool confirm_duplicate { get; set; }
+
+        /// <summary>Solo al editar: motivo para cambiar la identidad si ya hay un informe entregado</summary>
+        [StringLength(300, ErrorMessage = "El motivo no puede superar los 300 caracteres.")]
+        public string? identity_reason { get; set; }
+    }
+
+    public class FindDuplicatesDto
+    {
+        [Required(ErrorMessage = "El apellido paterno es obligatorio.")]
+        [StringLength(75, ErrorMessage = "El apellido paterno es demasiado largo.")]
+        public string paternal_last_name { get; set; } = string.Empty;
+
+        [StringLength(75, ErrorMessage = "El apellido materno es demasiado largo.")]
+        public string? maternal_last_name { get; set; }
+
+        [Required(ErrorMessage = "La fecha de nacimiento es obligatoria.")]
+        public DateTime? birth_date { get; set; }
+    }
+
+    /// <summary>Las reglas de cada factor (que detalle pide) vienen del catalogo y se validan en PatientBL.</summary>
+    public class RiskAnswerDto
+    {
+        [Required(ErrorMessage = "Falta el factor de riesgo.")]
+        [StringLength(3, ErrorMessage = "El factor de riesgo no es válido.")]
+        public string cod_factor { get; set; } = string.Empty;
+        public string? answer { get; set; }
+        public string? smoking_status { get; set; }
+        public string? detail { get; set; }
+        public string? occupation { get; set; }
+        public int? years { get; set; }
+        public int? event_year { get; set; }
+        public int? cigarettes_per_day { get; set; }
+    }
+
+    public class SaveRiskFactorsDto
+    {
+        [Required(ErrorMessage = "Faltan los factores de riesgo.")]
+        [MaxLength(50, ErrorMessage = "Hay demasiados factores de riesgo.")]
+        public List<RiskAnswerDto> factors { get; set; } = new();
     }
 
     public class UpdatePatientStateDto

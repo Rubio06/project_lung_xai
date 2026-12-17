@@ -3,10 +3,20 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { Observable, Subscription } from 'rxjs';
+import { catchError, debounceTime, merge, Observable, of, Subscription, switchMap } from 'rxjs';
 import { PatientService } from '../../services/patient.service';
+import { PatientCasesComponent } from '../patient-cases/patient-cases.component';
+import { PatientRiskComponent } from '../patient-risk/patient-risk.component';
 import { ApiResponse } from '../../../user/interfaces/user.interface';
-import { CatalogItem, Patient, PatientCatalogs, SavePatientRequest, SEXES } from '../../interfaces/patient.interface';
+import {
+    CatalogItem,
+    Patient,
+    PatientCase,
+    PatientCatalogs,
+    PatientPermissions,
+    SavePatientRequest,
+    SEXES,
+} from '../../interfaces/patient.interface';
 import { USER_STATES } from '../../../../core/constants/roles';
 import { AlertUtils } from '../../../../shared/utils/alerts.utils';
 import {
@@ -32,15 +42,24 @@ const birthDateValidator: ValidatorFn = (control: AbstractControl): ValidationEr
 
 const NAME_PATTERN = /^[\p{L}][\p{L} '.-]*$/u;
 
+/** Datos que identifican a la persona: quedan protegidos cuando ya hay un informe entregado */
+const IDENTITY_FIELDS = ['cod_document_type', 'document_number', 'names', 'paternal_last_name', 'maternal_last_name', 'birth_date'] as const;
+
+const MIN_REASON_LENGTH = 5;
+const DUPLICATES_DEBOUNCE_MS = 500;
+
+type DetailTab = 'cases' | 'risk' | 'data';
+
 /**
  * Ficha del paciente seleccionado (o formulario de nuevo paciente).
  * Los desplegables (tipo de documento, tabaquismo, departamento/provincia/distrito) vienen de
  * los catalogos de la base de datos. La regla del numero de documento tambien.
+ * Los permisos solo ocultan o bloquean controles: la API los comprueba en cada accion.
  * Cuando algo cambia en el backend emite (changed) con el paciente que debe quedar seleccionado.
  */
 @Component({
     selector: 'app-patient-detail',
-    imports: [ReactiveFormsModule, DatePipe],
+    imports: [ReactiveFormsModule, DatePipe, PatientCasesComponent, PatientRiskComponent],
     templateUrl: './patient-detail.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'block min-w-0 flex-1 basis-[420px]' },
@@ -54,6 +73,7 @@ export class PatientDetailComponent {
     /** 'edit' = ficha del paciente seleccionado; 'create' = formulario de nuevo paciente */
     mode = input<'edit' | 'create'>('edit');
     isLoading = input(false);
+    permissions = input.required<PatientPermissions>();
 
     /** Algo cambio en el backend: recargar y dejar seleccionado este paciente */
     changed = output<number | null>();
@@ -112,7 +132,6 @@ export class PatientDetailComponent {
             cod_province: [''],
             cod_district: [''],
             address: ['', [Validators.maxLength(250)]],
-            cod_smoking_status: [''],
             treating_physician: ['', [Validators.maxLength(150)]],
             notes: ['', [Validators.maxLength(500)]],
         },
@@ -126,6 +145,30 @@ export class PatientDetailComponent {
     notesLength = signal(0);
 
     hasPatient = computed(() => this.mode() === 'create' || !!this.selectedPatient());
+
+    // ------------------------------------------------------------------ pestañas
+    tab = signal<DetailTab>('cases');
+    /** null mientras cargan */
+    cases = signal<PatientCase[] | null>(null);
+    tabs = computed<{ id: DetailTab; label: string }[]>(() => {
+        const count = this.cases()?.length;
+        return [
+            { id: 'cases', label: count === undefined ? 'Casos' : `Casos (${count})` },
+            { id: 'risk', label: 'Factores de riesgo' },
+            { id: 'data', label: 'Datos personales' },
+        ];
+    });
+
+    // ------------------------------------------------------------------ identidad protegida
+    hasDeliveredReport = computed(() => this.mode() === 'edit' && !!this.cases()?.some((c) => c.cod_status === 'ENT'));
+    identityLocked = computed(() => this.hasDeliveredReport() && !this.permissions().manage);
+    private identityChanged = signal(false);
+    needsReason = computed(() => this.hasDeliveredReport() && this.permissions().manage && this.identityChanged());
+    reason = signal('');
+    reasonInvalid = computed(() => this.needsReason() && this.reason().trim().length < MIN_REASON_LENGTH);
+
+    // ------------------------------------------------------------------ posibles duplicados (al crear)
+    duplicates = signal<Patient[]>([]);
 
     constructor() {
         const c = this.patientForm.controls;
@@ -152,6 +195,26 @@ export class PatientDetailComponent {
             });
         });
 
+        // Controles bloqueados segun el permiso y la proteccion de identidad
+        effect(() => {
+            const canEdit = this.permissions().edit;
+            const locked = this.identityLocked();
+            const quiet = { emitEvent: false };
+            for (const control of Object.values(c)) canEdit ? control.enable(quiet) : control.disable(quiet);
+            if (locked) for (const field of IDENTITY_FIELDS) c[field].disable(quiet);
+        });
+
+        this.patientForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.identityChanged.set(this.hasIdentityChanges()));
+
+        // Mientras se registra a alguien, se busca si ya existe con otro documento
+        merge(c.paternal_last_name.valueChanges, c.maternal_last_name.valueChanges, c.birth_date.valueChanges)
+            .pipe(
+                debounceTime(DUPLICATES_DEBOUNCE_MS),
+                switchMap(() => this.searchDuplicates()),
+                takeUntilDestroyed(),
+            )
+            .subscribe((patients) => this.duplicates.set(this.mode() === 'create' ? patients : []));
+
         c.cod_document_type.valueChanges.pipe(takeUntilDestroyed()).subscribe((type) => this.updateDocumentHint(type));
         c.birth_date.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) =>
             this.formAge.set(birthDateValidator(c.birth_date) ? null : patientAge(value)),
@@ -174,6 +237,26 @@ export class PatientDetailComponent {
             this.provincesRequest?.unsubscribe();
             this.districtsRequest?.unsubscribe();
         });
+    }
+
+    private hasIdentityChanges(): boolean {
+        const p = this.selectedPatient();
+        if (this.mode() !== 'edit' || !p) return false;
+        const v = this.patientForm.getRawValue();
+        const saved = { ...p, birth_date: p.birth_date.slice(0, 10) };
+        return IDENTITY_FIELDS.some((field) => v[field].trim() !== (saved[field] ?? ''));
+    }
+
+    private searchDuplicates(): Observable<Patient[]> {
+        const c = this.patientForm.controls;
+        if (this.mode() !== 'create' || c.paternal_last_name.invalid || c.maternal_last_name.invalid || c.birth_date.invalid) return of([]);
+        return this.patientService
+            .findDuplicates({
+                paternal_last_name: c.paternal_last_name.value.trim(),
+                maternal_last_name: c.maternal_last_name.value.trim() || null,
+                birth_date: c.birth_date.value,
+            })
+            .pipe(catchError(() => of([]))); // el backend lo vuelve a comprobar al registrar
     }
 
     private updateDocumentHint(type: string): void {
@@ -212,6 +295,7 @@ export class PatientDetailComponent {
 
     private fillForm(p: Patient): void {
         this.submitted.set(false);
+        this.resetNotices();
         this.patientForm.reset(
             {
                 cod_document_type: p.cod_document_type,
@@ -228,7 +312,6 @@ export class PatientDetailComponent {
                 cod_province: p.cod_province ?? '',
                 cod_district: p.cod_district ?? '',
                 address: p.address ?? '',
-                cod_smoking_status: p.cod_smoking_status ?? '',
                 treating_physician: p.treating_physician ?? '',
                 notes: p.notes ?? '',
             },
@@ -245,8 +328,16 @@ export class PatientDetailComponent {
         if (p.cod_province) this.loadDistricts(p.cod_province);
     }
 
+    private resetNotices(): void {
+        this.identityChanged.set(false);
+        this.reason.set('');
+        this.duplicates.set([]);
+    }
+
     private prepareCreate(): void {
         this.submitted.set(false);
+        this.resetNotices();
+        this.cases.set(null);
         this.patientForm.reset(undefined, { emitEvent: false });
         this.updateDocumentHint(this.patientForm.controls.cod_document_type.value);
         this.formAge.set(null);
@@ -284,7 +375,7 @@ export class PatientDetailComponent {
 
     save(): void {
         this.submitted.set(true);
-        if (this.patientForm.invalid || this.isLocationIncomplete() || this.isSaving()) {
+        if (this.patientForm.invalid || this.isLocationIncomplete() || this.reasonInvalid() || this.isSaving()) {
             this.patientForm.markAllAsTouched();
             return;
         }
@@ -304,12 +395,14 @@ export class PatientDetailComponent {
             email: optional(v.email),
             cod_district: v.cod_district || null,
             address: optional(v.address),
-            cod_smoking_status: v.cod_smoking_status || null,
             treating_physician: optional(v.treating_physician),
             notes: optional(v.notes),
         };
 
         const creating = this.mode() === 'create';
+        // El boton ya dice "Es otra persona, registrar" cuando hay un posible duplicado a la vista
+        if (creating) data.confirm_duplicate = this.duplicates().length > 0;
+        else if (this.needsReason()) data.identity_reason = this.reason().trim();
         const editingId = this.selectedPatient()?.cod_patient ?? null;
 
         const request$: Observable<ApiResponse<unknown>> = creating
@@ -327,6 +420,8 @@ export class PatientDetailComponent {
             error: (err: HttpErrorResponse) => {
                 this.isSaving.set(false);
                 AlertUtils.toast('error', this.errorMessage(err));
+                // Si se guardo antes de que terminara la busqueda, se muestra ahora el posible duplicado
+                if (creating && err.status === 409) this.searchDuplicates().subscribe((patients) => this.duplicates.set(patients));
             },
         });
     }
@@ -351,13 +446,16 @@ export class PatientDetailComponent {
                 AlertUtils.toast('success', resp.message);
                 this.changed.emit(patient.cod_patient);
             },
-            error: (err: HttpErrorResponse) => AlertUtils.toast('error', this.errorMessage(err)),
+            error: (err: HttpErrorResponse) => {
+                AlertUtils.toast('error', this.errorMessage(err));
+                if (err.status === 409) this.tab.set('cases'); // ahi se ven los casos abiertos
+            },
         });
     }
 
     private errorMessage(err: HttpErrorResponse): string {
         if (err.status === 0) return 'No se pudo conectar con el servidor.';
-        if (err.status === 403) return 'No tienes permiso para gestionar pacientes.';
+        if (err.status === 403) return err.error?.message ?? 'No tienes permiso para gestionar pacientes.';
         // Errores de validacion del modelo ([ApiController]): toma el primer mensaje
         const errors = err.error?.errors as Record<string, string[]> | undefined;
         const first = errors ? Object.values(errors).flat()[0] : null;

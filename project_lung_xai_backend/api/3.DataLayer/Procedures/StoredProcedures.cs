@@ -54,5 +54,14 @@ namespace _3.DataLayer.Procedures
         public const string SP_LIST_PATIENT_CATALOGS = "SP_LIST_PATIENT_CATALOGS";
         public const string SP_LIST_PROVINCES = "SP_LIST_PROVINCES";
         public const string SP_LIST_DISTRICTS = "SP_LIST_DISTRICTS";
+
+        // Permisos, duplicados y factores de riesgo (database/procedures/SP_PATIENT_RISK.sql)
+        public const string SP_LIST_PATIENT_PERMISSIONS = "SP_LIST_PATIENT_PERMISSIONS";
+        public const string SP_FIND_PATIENT_DUPLICATES = "SP_FIND_PATIENT_DUPLICATES";
+        public const string SP_LIST_PATIENT_RISK_FACTORS = "SP_LIST_PATIENT_RISK_FACTORS";
+        public const string SP_SAVE_PATIENT_RISK_FACTORS = "SP_SAVE_PATIENT_RISK_FACTORS";
+
+        // Casos (database/procedures/SP_CASES.sql)
+        public const string SP_LIST_CASES = "SP_LIST_CASES";
     }
 }

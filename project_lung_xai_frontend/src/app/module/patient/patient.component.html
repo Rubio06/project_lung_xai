@@ -20,6 +20,7 @@
         [total]="total()"
         [selectedId]="selectedPatient()?.cod_patient ?? null"
         [creating]="mode() === 'create'"
+        [canCreate]="permissions().edit"
         [isLoading]="isLoading()"
         [loadError]="loadError()"
         [(filters)]="filters"
@@ -33,6 +34,7 @@
     <app-patient-detail
         [selectedPatient]="selectedPatient()"
         [mode]="mode()"
+        [permissions]="permissions()"
         [isLoading]="isLoading()"
         (changed)="onChanged($event)"
         (cancelCreate)="onCancelCreate()" />

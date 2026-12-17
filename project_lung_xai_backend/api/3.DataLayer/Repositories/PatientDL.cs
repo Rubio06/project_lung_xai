@@ -4,6 +4,7 @@ using _3.DataLayer.Interface;
 using _3.DataLayer.Procedures;
 using Microsoft.Data.SqlClient;
 using System.Data;
+using System.Text.Json;
 
 namespace _3.DataLayer.Repositories
 {
@@ -12,6 +13,9 @@ namespace _3.DataLayer.Repositories
         // Errores de SQL Server por clave unica / indice unico repetido
         private const int SqlUniqueConstraint = 2627;
         private const int SqlUniqueIndex = 2601;
+
+        // Maximo que devuelve SP_LIST_CASES: de sobra para los casos de un solo paciente
+        private const int MaxCases = 100;
 
         public PatientDL(ISqlConnectionFactory connectionFactory) : base(connectionFactory)
         {
@@ -69,6 +73,8 @@ namespace _3.DataLayer.Repositories
             using var command = StoredProcedure(cn, StoredProcedures.SP_UPDATE_PATIENT);
             command.Parameters.Add("@cod_patient", SqlDbType.Int).Value = patient.cod_patient;
             AddSaveParameters(command, patient);
+            command.Parameters.Add("@can_fix_identity", SqlDbType.Bit).Value = patient.can_fix_identity;
+            command.Parameters.Add("@identity_reason", SqlDbType.NVarChar, 300).Value = Db(patient.identity_reason);
 
             return await ExecuteResultAsync(command);
         }
@@ -83,6 +89,105 @@ namespace _3.DataLayer.Repositories
             command.Parameters.Add("@user", SqlDbType.VarChar, 100).Value = user;
 
             return await ExecuteResultAsync(command);
+        }
+
+        public async Task<List<PatientCaseEntities>> ListCasesAsync(int cod_patient, int cod_user)
+        {
+            var cases = new List<PatientCaseEntities>();
+
+            using var cn = await OpenConnectionAsync();
+
+            using var command = StoredProcedure(cn, StoredProcedures.SP_LIST_CASES);
+            command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+            command.Parameters.Add("@cod_patient", SqlDbType.Int).Value = cod_patient;
+            command.Parameters.Add("@page_size", SqlDbType.Int).Value = MaxCases;
+
+            using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                cases.Add(ReadCase(reader));
+
+            return cases;
+        }
+
+        public async Task<HashSet<string>> GetPermissionsAsync(int cod_user)
+        {
+            var permissions = new HashSet<string>();
+
+            using var cn = await OpenConnectionAsync();
+            using var command = StoredProcedure(cn, StoredProcedures.SP_LIST_PATIENT_PERMISSIONS);
+            command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+
+            using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                permissions.Add(reader["permission"].ToString()!);
+
+            return permissions;
+        }
+
+        public async Task<List<PatientEntities>> FindDuplicatesAsync(string paternal_last_name, string? maternal_last_name,
+                                                                     DateTime birth_date, int cod_user)
+        {
+            var patients = new List<PatientEntities>();
+
+            using var cn = await OpenConnectionAsync();
+            using var command = StoredProcedure(cn, StoredProcedures.SP_FIND_PATIENT_DUPLICATES);
+            command.Parameters.Add("@paternal_last_name", SqlDbType.NVarChar, 75).Value = paternal_last_name;
+            command.Parameters.Add("@maternal_last_name", SqlDbType.NVarChar, 75).Value = Db(maternal_last_name);
+            command.Parameters.Add("@birth_date", SqlDbType.Date).Value = birth_date.Date;
+            command.Parameters.Add("@cod_user", SqlDbType.Int).Value = cod_user;
+
+            using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                patients.Add(Read(reader));
+
+            return patients;
+        }
+
+        // ------------------------------------------------------------------ factores de riesgo
+
+        public async Task<List<RiskFactorEntities>> ListRiskFactorsAsync(int cod_patient)
+        {
+            var factors = new List<RiskFactorEntities>();
+
+            using var cn = await OpenConnectionAsync();
+            using var command = StoredProcedure(cn, StoredProcedures.SP_LIST_PATIENT_RISK_FACTORS);
+            command.Parameters.Add("@cod_patient", SqlDbType.Int).Value = cod_patient;
+
+            using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                factors.Add(new RiskFactorEntities
+                {
+                    cod_factor = reader["cod_factor"].ToString()!.Trim(),
+                    name = reader["name"].ToString()!,
+                    hint = reader["hint"].ToString()!,
+                    detail_label = Text(reader["detail_label"]),
+                    ask_occupation = Convert.ToBoolean(reader["ask_occupation"]),
+                    ask_years = Convert.ToBoolean(reader["ask_years"]),
+                    ask_event_year = Convert.ToBoolean(reader["ask_event_year"]),
+                    is_smoking = Convert.ToBoolean(reader["is_smoking"]),
+                    answer = Text(reader["answer"])?.Trim(),
+                    smoking_status = Text(reader["smoking_status"])?.Trim(),
+                    detail = Text(reader["detail"]),
+                    occupation = Text(reader["occupation"]),
+                    years = Number(reader["years"]),
+                    event_year = Number(reader["event_year"]),
+                    cigarettes_per_day = Number(reader["cigarettes_per_day"]),
+                });
+            }
+
+            return factors;
+        }
+
+        public async Task<int> SaveRiskFactorsAsync(int cod_patient, List<RiskAnswerEntities> answers, string user)
+        {
+            using var cn = await OpenConnectionAsync();
+            using var command = StoredProcedure(cn, StoredProcedures.SP_SAVE_PATIENT_RISK_FACTORS);
+            command.Parameters.Add("@cod_patient", SqlDbType.Int).Value = cod_patient;
+            command.Parameters.Add("@items", SqlDbType.NVarChar, -1).Value = JsonSerializer.Serialize(answers);
+            command.Parameters.Add("@user", SqlDbType.VarChar, 100).Value = user;
+
+            return Convert.ToInt32(await command.ExecuteScalarAsync());
         }
 
         // ------------------------------------------------------------------ catalogos
@@ -158,7 +263,6 @@ namespace _3.DataLayer.Repositories
             command.Parameters.Add("@email", SqlDbType.VarChar, 150).Value = Db(p.email);
             command.Parameters.Add("@cod_district", SqlDbType.Char, 6).Value = Db(p.cod_district);
             command.Parameters.Add("@address", SqlDbType.NVarChar, 250).Value = Db(p.address);
-            command.Parameters.Add("@cod_smoking_status", SqlDbType.VarChar, 3).Value = Db(p.cod_smoking_status);
             command.Parameters.Add("@treating_physician", SqlDbType.NVarChar, 150).Value = Db(p.treating_physician);
             command.Parameters.Add("@notes", SqlDbType.NVarChar, 500).Value = Db(p.notes);
             command.Parameters.Add("@user", SqlDbType.VarChar, 100).Value = p.user;
@@ -196,6 +300,24 @@ namespace _3.DataLayer.Repositories
             modification_date = r["modification_date"] == DBNull.Value ? null : Convert.ToDateTime(r["modification_date"]),
         };
 
+        private static PatientCaseEntities ReadCase(SqlDataReader r) => new()
+        {
+            cod_case = Convert.ToInt32(r["cod_case"]),
+            case_number = r["case_number"].ToString()!,
+            specimen_type_name = r["specimen_type_name"].ToString()!,
+            specimen_site = Text(r["specimen_site"]),
+            collection_date = r["collection_date"] == DBNull.Value ? null : Convert.ToDateTime(r["collection_date"]),
+            received_date = Convert.ToDateTime(r["received_date"]),
+            priority = r["priority"].ToString()!.Trim(),
+            cod_status = r["cod_status"].ToString()!.Trim(),
+            status_name = r["status_name"].ToString()!,
+            is_final = Convert.ToBoolean(r["is_final"]),
+            // La vista devuelve '' (no NULL) cuando no hay usuario
+            requesting_physician = NotEmpty(r["requesting_user_name"]) ?? NotEmpty(r["requesting_physician_ext"]),
+            pathologist_name = NotEmpty(r["pathologist_name"]),
+            final_class_name = Text(r["final_class_name"]),
+        };
+
         private static CatalogItemEntities Item(SqlDataReader r, string codeColumn) => new()
         {
             code = r[codeColumn].ToString()!.Trim(),
@@ -203,6 +325,10 @@ namespace _3.DataLayer.Repositories
         };
 
         private static string? Text(object value) => value == DBNull.Value ? null : value.ToString();
+
+        private static int? Number(object value) => value == DBNull.Value ? null : Convert.ToInt32(value);
+
+        private static string? NotEmpty(object value) => string.IsNullOrWhiteSpace(Text(value)) ? null : Text(value);
 
         /// <summary>Texto opcional: vacio se guarda como NULL.</summary>
         private static object Db(string? value) => string.IsNullOrWhiteSpace(value) ? DBNull.Value : value.Trim();

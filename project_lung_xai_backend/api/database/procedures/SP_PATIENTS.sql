@@ -39,7 +39,9 @@
         -3  el tipo de documento no existe o esta inactivo
         -4  el paciente no existe
         -6  el distrito no existe
-        -7  el antecedente de tabaquismo no existe
+        -8  no se puede desactivar: tiene casos abiertos (sin entregar ni anular)
+        -9  identidad protegida: tiene un informe entregado y el usuario no puede corregirla
+       -10  identidad protegida: falta el motivo del cambio
 
     Lo usan: 3.DataLayer/Repositories/PatientDL.cs
     Endpoints: /system/patients/...  (roles con la pantalla "patients")
@@ -307,7 +309,6 @@ CREATE OR ALTER PROCEDURE dbo.SP_VALIDATE_PATIENT
     @document_number    VARCHAR(20),
     @clinical_record    VARCHAR(30),
     @cod_district       CHAR(6),
-    @cod_smoking_status VARCHAR(3),
     @result             INT OUTPUT
 AS
 BEGIN
@@ -318,8 +319,6 @@ BEGIN
         SET @result = -3;
     ELSE IF @cod_district IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.UBIGEO_DISTRICT WHERE cod_district = @cod_district)
         SET @result = -6;
-    ELSE IF @cod_smoking_status IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.SMOKING_STATUS WHERE cod_smoking_status = @cod_smoking_status)
-        SET @result = -7;
     ELSE IF EXISTS (SELECT 1 FROM dbo.PATIENT
                     WHERE cod_document_type = @cod_document_type AND document_number = @document_number
                       AND (@cod_patient IS NULL OR cod_patient <> @cod_patient))
@@ -343,7 +342,6 @@ CREATE OR ALTER PROCEDURE dbo.SP_INSERT_PATIENT
     @email              VARCHAR(150),
     @cod_district       CHAR(6),
     @address            NVARCHAR(250),
-    @cod_smoking_status VARCHAR(3),
     @treating_physician NVARCHAR(150),
     @notes              NVARCHAR(500),
     @user               VARCHAR(100)
@@ -353,7 +351,7 @@ BEGIN
 
     DECLARE @result INT;
     EXEC dbo.SP_VALIDATE_PATIENT NULL, @cod_document_type, @document_number, @clinical_record,
-                                 @cod_district, @cod_smoking_status, @result OUTPUT;
+                                 @cod_district, @result OUTPUT;
     IF @result <> 0
     BEGIN
         SELECT @result AS result;
@@ -362,10 +360,10 @@ BEGIN
 
     INSERT INTO dbo.PATIENT (cod_document_type, document_number, clinical_record, names, paternal_last_name,
                              maternal_last_name, birth_date, sex, phone, email, cod_district, address,
-                             cod_smoking_status, treating_physician, notes, user_created)
+                             treating_physician, notes, user_created)
     VALUES (@cod_document_type, @document_number, @clinical_record, @names, @paternal_last_name,
             @maternal_last_name, @birth_date, @sex, @phone, @email, @cod_district, @address,
-            @cod_smoking_status, @treating_physician, @notes, @user);
+            @treating_physician, @notes, @user);
 
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS result;
 END
@@ -385,10 +383,11 @@ CREATE OR ALTER PROCEDURE dbo.SP_UPDATE_PATIENT
     @email              VARCHAR(150),
     @cod_district       CHAR(6),
     @address            NVARCHAR(250),
-    @cod_smoking_status VARCHAR(3),
     @treating_physician NVARCHAR(150),
     @notes              NVARCHAR(500),
-    @user               VARCHAR(100)
+    @user               VARCHAR(100),
+    @can_fix_identity   BIT           = 0,     -- el usuario tiene el permiso PATIENT_MANAGE
+    @identity_reason    NVARCHAR(300) = NULL   -- va a la auditoria
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -401,11 +400,26 @@ BEGIN
 
     DECLARE @result INT;
     EXEC dbo.SP_VALIDATE_PATIENT @cod_patient, @cod_document_type, @document_number, @clinical_record,
-                                 @cod_district, @cod_smoking_status, @result OUTPUT;
+                                 @cod_district, @result OUTPUT;
     IF @result <> 0
     BEGIN
         SELECT @result AS result;
         RETURN;
+    END
+
+    -- Identidad protegida: con un informe entregado, cambiar documento, nombre o nacimiento
+    -- podria atribuir ese informe a otra persona
+    IF EXISTS (SELECT 1 FROM dbo.PATIENT
+               WHERE cod_patient = @cod_patient
+                 AND (cod_document_type <> @cod_document_type OR document_number <> @document_number
+                      OR names <> @names OR paternal_last_name <> @paternal_last_name
+                      OR ISNULL(maternal_last_name, N'') <> ISNULL(@maternal_last_name, N'') OR birth_date <> @birth_date))
+       AND EXISTS (SELECT 1 FROM dbo.PATHOLOGY_CASE WHERE cod_patient = @cod_patient AND cod_status = 'ENT')
+    BEGIN
+        IF @can_fix_identity = 0
+        BEGIN SELECT -9 AS result; RETURN; END
+        IF NULLIF(LTRIM(RTRIM(@identity_reason)), N'') IS NULL
+        BEGIN SELECT -10 AS result; RETURN; END
     END
 
     UPDATE dbo.PATIENT
@@ -421,7 +435,6 @@ BEGIN
         email = @email,
         cod_district = @cod_district,
         address = @address,
-        cod_smoking_status = @cod_smoking_status,
         treating_physician = @treating_physician,
         notes = @notes,
         modifying_user = @user,
@@ -440,12 +453,25 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    UPDATE dbo.PATIENT
+    IF NOT EXISTS (SELECT 1 FROM dbo.PATIENT WHERE cod_patient = @cod_patient)
+    BEGIN
+        SELECT -4 AS result;
+        RETURN;
+    END
+
+    -- No se desactiva con casos abiertos. Cuentan los de todos los medicos, no solo los que ve el usuario.
+    -- (PATHOLOGY_CASE se crea en SP_CASES.sql, que se ejecuta despues de este script)
+    UPDATE p
     SET state = @state, modifying_user = @user, modification_date = SYSDATETIME()
-    WHERE cod_patient = @cod_patient;
+    FROM dbo.PATIENT p
+    WHERE p.cod_patient = @cod_patient
+      AND (@state <> 'INA'
+           OR NOT EXISTS (SELECT 1 FROM dbo.PATHOLOGY_CASE c
+                          INNER JOIN dbo.CASE_STATUS s ON s.cod_status = c.cod_status
+                          WHERE c.cod_patient = p.cod_patient AND s.is_final = 0));
 
     IF @@ROWCOUNT = 0
-        SELECT -4 AS result;
+        SELECT -8 AS result;
     ELSE
         SELECT @cod_patient AS result;
 END

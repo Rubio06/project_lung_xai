@@ -25,6 +25,7 @@ namespace _1.PresentationLayer.Filters
             (int status, ApiResponse<object> body) = context.Exception switch
             {
                 BusinessException ex => (StatusCodes.Status400BadRequest, new ApiResponse<object>(3, ex.Message)),
+                ForbiddenException ex => (StatusCodes.Status403Forbidden, new ApiResponse<object>(2, ex.Message)),
                 ConflictException ex => (StatusCodes.Status409Conflict, new ApiResponse<object>(2, ex.Message)),
                 NotFoundException ex => (StatusCodes.Status404NotFound, new ApiResponse<object>(2, ex.Message)),
                 SmtpException => (StatusCodes.Status502BadGateway,

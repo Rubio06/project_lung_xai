@@ -6,11 +6,13 @@
             <h2 class="text-lg font-bold">
                 Pacientes <span class="text-sm font-medium text-slate-500">· {{ total() }}</span>
             </h2>
-            <button type="button" aria-label="Nuevo paciente" title="Nuevo paciente"
-                class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#1d4e89] text-white transition hover:bg-[#0f1e3d]"
-                (click)="create.emit()">
-                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-            </button>
+            @if (canCreate()) {
+                <button type="button" aria-label="Nuevo paciente" title="Nuevo paciente"
+                    class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#1d4e89] text-white transition hover:bg-[#0f1e3d]"
+                    (click)="create.emit()">
+                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                </button>
+            }
         </div>
         <label class="input input-bordered lx-input flex w-full items-center gap-2">
             <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -75,7 +77,7 @@
                         @if (filters().search || filters().state) {
                             No hay pacientes que coincidan.
                         } @else {
-                            Aún no hay pacientes registrados. Usa el botón + para registrar el primero.
+                            {{ canCreate() ? 'Aún no hay pacientes registrados. Usa el botón + para registrar el primero.' : 'Aún no hay pacientes para mostrar.' }}
                         }
                     </li>
                 }

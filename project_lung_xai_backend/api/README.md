@@ -61,9 +61,10 @@ En la carpeta `database/` están los scripts SQL. Ejecútalos sobre la base `LUN
 12. `database/procedures/SP_PATIENTS.sql` — pacientes y sus catálogos (tipo de documento, tabaquismo, ubigeo)
 13. `database/seed/ubigeo_peru.sql` — departamentos, provincias y distritos del INEI (1892 distritos)
 14. `database/procedures/SP_CASES.sql` — casos de patología, imágenes, análisis de IA, revisión e informe (después de SP_PATIENTS.sql)
-15. `database/seed/menu_modulos_clinicos.sql` — menú por módulos clínicos y pantallas de cada rol
-16. *(Opcional, solo desarrollo)* `database/seed/pacientes_demo.sql` — 24 pacientes ficticios de prueba
-17. *(Opcional, solo desarrollo)* `database/seed/casos_demo.sql` — 9 casos que vinculan pacientes de prueba con los médicos tratantes `lsalazar` y `crios` (si existen)
+15. `database/procedures/SP_PATIENT_RISK.sql` — permisos por acción en pacientes, factores de riesgo y posibles duplicados
+16. `database/seed/menu_modulos_clinicos.sql` — menú por módulos clínicos y pantallas de cada rol
+17. *(Opcional, solo desarrollo)* `database/seed/pacientes_demo.sql` — 24 pacientes ficticios de prueba
+18. *(Opcional, solo desarrollo)* `database/seed/casos_demo.sql` — 9 casos que vinculan pacientes de prueba con los médicos tratantes `lsalazar` y `crios` (si existen)
 
 > Varios scripts vuelven a crear `SP_VALIDATE_USER`: si ejecutas uno suelto, ejecuta también todos los
 > que van después, para que quede la versión completa (la de `SP_MFA.sql`).

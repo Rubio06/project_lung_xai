@@ -74,6 +74,55 @@ namespace _1.PresentationLayer.Controllers
                 active ? "Paciente activado correctamente." : "Paciente desactivado correctamente."));
         }
 
+        /// <summary>Historial de casos del paciente (un medico tratante solo ve los que solicito).</summary>
+        [HttpGet("{cod_patient:int}/cases")]
+        public async Task<IActionResult> Cases(int cod_patient)
+        {
+            var cases = await _patientBL.GetCasesAsync(cod_patient);
+            return Ok(new ApiResponse<object>(1, "Casos obtenidos", cases));
+        }
+
+        /// <summary>Que puede hacer el usuario en esta pantalla. La API lo vuelve a comprobar en cada accion.</summary>
+        [HttpGet("permissions")]
+        public async Task<IActionResult> Permissions()
+        {
+            var permissions = await _patientBL.GetPermissionsAsync();
+            return Ok(new ApiResponse<object>(1, "Permisos obtenidos", permissions));
+        }
+
+        /// <summary>Posibles duplicados. Es POST para que los datos del paciente no queden en la URL ni en los logs.</summary>
+        [HttpPost("duplicates")]
+        public async Task<IActionResult> Duplicates([FromBody] FindDuplicatesDto request)
+        {
+            var patients = await _patientBL.FindDuplicatesAsync(request.paternal_last_name, request.maternal_last_name, request.birth_date!.Value);
+            return Ok(new ApiResponse<object>(1, "Búsqueda realizada", patients));
+        }
+
+        [HttpGet("{cod_patient:int}/risk-factors")]
+        public async Task<IActionResult> RiskFactors(int cod_patient)
+        {
+            var factors = await _patientBL.GetRiskFactorsAsync(cod_patient);
+            return Ok(new ApiResponse<object>(1, "Factores de riesgo obtenidos", factors));
+        }
+
+        [HttpPut("{cod_patient:int}/risk-factors")]
+        public async Task<IActionResult> SaveRiskFactors(int cod_patient, [FromBody] SaveRiskFactorsDto request)
+        {
+            await _patientBL.SaveRiskFactorsAsync(cod_patient, request.factors.Select(f => new RiskAnswerEntities
+            {
+                cod_factor = f.cod_factor,
+                answer = f.answer,
+                smoking_status = f.smoking_status,
+                detail = f.detail,
+                occupation = f.occupation,
+                years = f.years,
+                event_year = f.event_year,
+                cigarettes_per_day = f.cigarettes_per_day,
+            }).ToList());
+
+            return Ok(new ApiResponse<object>(1, "Factores de riesgo guardados."));
+        }
+
         // ------------------------------------------------------------------ catalogos del formulario
 
         /// <summary>Tipos de documento (con su regla de validacion), tabaquismo y departamentos.</summary>
@@ -112,9 +161,10 @@ namespace _1.PresentationLayer.Controllers
             email = r.email,
             cod_district = r.cod_district,
             address = r.address,
-            cod_smoking_status = r.cod_smoking_status,
             treating_physician = r.treating_physician,
             notes = r.notes,
+            confirm_duplicate = r.confirm_duplicate,
+            identity_reason = r.identity_reason,
         };
     }
 }

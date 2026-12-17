@@ -30,6 +30,8 @@ export class PatientListComponent {
     selectedId = input<number | null>(null);
     /** true mientras se llena el formulario de "nuevo paciente" */
     creating = input(false);
+    /** El rol puede registrar pacientes */
+    canCreate = input(false);
     isLoading = input(false);
     loadError = input<string | null>(null);
 

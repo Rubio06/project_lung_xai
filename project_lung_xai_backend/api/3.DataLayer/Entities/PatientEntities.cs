@@ -53,11 +53,16 @@ namespace _3.DataLayer.Entities
         public string? email { get; set; }
         public string? cod_district { get; set; }
         public string? address { get; set; }
-        public string? cod_smoking_status { get; set; }
         public string? treating_physician { get; set; }
         public string? notes { get; set; }
         /// <summary>Usuario que crea o modifica (sale del token)</summary>
         public string user { get; set; } = string.Empty;
+        /// <summary>Al crear: el usuario ya vio el aviso de posible duplicado y confirma que es otra persona</summary>
+        public bool confirm_duplicate { get; set; }
+        /// <summary>Al editar: motivo para cambiar la identidad de un paciente con informes entregados</summary>
+        public string? identity_reason { get; set; }
+        /// <summary>El usuario tiene PATIENT_MANAGE (lo calcula PatientBL, nunca viene del cliente)</summary>
+        public bool can_fix_identity { get; set; }
     }
 
     /// <summary>Filtros del listado (todos opcionales).</summary>
@@ -75,6 +80,57 @@ namespace _3.DataLayer.Entities
         public int total { get; set; }
         public int page { get; set; }
         public int page_size { get; set; }
+    }
+
+    /// <summary>Respuesta de un paciente a un factor de riesgo.</summary>
+    public class RiskAnswerEntities
+    {
+        public string cod_factor { get; set; } = string.Empty;
+        /// <summary>S = si, N = no, X = no se sabe, null = nadie lo pregunto</summary>
+        public string? answer { get; set; }
+        /// <summary>Solo tabaquismo: EXF | ACT</summary>
+        public string? smoking_status { get; set; }
+        public string? detail { get; set; }
+        public string? occupation { get; set; }
+        public int? years { get; set; }
+        public int? event_year { get; set; }
+        public int? cigarettes_per_day { get; set; }
+    }
+
+    /// <summary>Factor del catalogo RISK_FACTOR junto con la respuesta del paciente.</summary>
+    public class RiskFactorEntities : RiskAnswerEntities
+    {
+        public string name { get; set; } = string.Empty;
+        public string hint { get; set; } = string.Empty;
+        /// <summary>null = no se pide detalle</summary>
+        public string? detail_label { get; set; }
+        public bool ask_occupation { get; set; }
+        public bool ask_years { get; set; }
+        public bool ask_event_year { get; set; }
+        public bool is_smoking { get; set; }
+    }
+
+    /// <summary>Caso del historial de un paciente (leido de VW_CASE, ver database/procedures/SP_CASES.sql).</summary>
+    public class PatientCaseEntities
+    {
+        public int cod_case { get; set; }
+        public string case_number { get; set; } = string.Empty;
+        public string specimen_type_name { get; set; } = string.Empty;
+        public string? specimen_site { get; set; }
+        /// <summary>Toma de la muestra</summary>
+        public DateTime? collection_date { get; set; }
+        public DateTime received_date { get; set; }
+        /// <summary>NOR | URG</summary>
+        public string priority { get; set; } = string.Empty;
+        public string cod_status { get; set; } = string.Empty;
+        public string status_name { get; set; } = string.Empty;
+        /// <summary>true = entregado o anulado</summary>
+        public bool is_final { get; set; }
+        /// <summary>Usuario que solicito el caso o, si es de fuera, su nombre</summary>
+        public string? requesting_physician { get; set; }
+        public string? pathologist_name { get; set; }
+        /// <summary>Diagnostico del patologo. Solo se informa cuando el caso esta entregado.</summary>
+        public string? final_class_name { get; set; }
     }
 
     // ------------------------------------------------------------------ catalogos
@@ -119,6 +175,8 @@ namespace _3.DataLayer.Entities
         /// <summary>Documento o historia repetidos detectados por la restriccion UNIQUE (peticiones simultaneas).</summary>
         public const int Duplicado = -5;
         public const int DistritoInvalido = -6;
-        public const int TabaquismoInvalido = -7;
+        public const int TieneCasosAbiertos = -8;
+        public const int IdentidadProtegida = -9;
+        public const int FaltaMotivoIdentidad = -10;
     }
 }

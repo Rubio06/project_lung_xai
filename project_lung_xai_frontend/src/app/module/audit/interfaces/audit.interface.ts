@@ -70,4 +70,5 @@ export const AUDIT_ACTIONS: { value: string; label: string; category: AuditCateg
     { value: 'PACIENTE_EDITADO', label: 'Paciente editado', category: 'PACIENTES' },
     { value: 'PACIENTE_ACTIVADO', label: 'Paciente activado', category: 'PACIENTES' },
     { value: 'PACIENTE_DESACTIVADO', label: 'Paciente desactivado', category: 'PACIENTES' },
+    { value: 'PACIENTE_FACTORES', label: 'Factores de riesgo editados', category: 'PACIENTES' },
 ];

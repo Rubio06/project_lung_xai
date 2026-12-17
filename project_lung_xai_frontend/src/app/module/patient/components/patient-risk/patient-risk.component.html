@@ -1,0 +1,119 @@
+<section aria-label="Factores de riesgo" class="px-7 py-6">
+    @if (isLoading()) {
+        <div class="flex items-center gap-3 py-3 text-sm text-slate-500">
+            <span class="loading loading-spinner loading-sm"></span> Cargando factores de riesgo...
+        </div>
+    } @else if (loadError()) {
+        <div class="flex flex-wrap items-center gap-3 text-sm">
+            <p class="text-error">No se pudieron cargar los factores de riesgo.</p>
+            <button type="button" class="btn btn-sm btn-outline" (click)="load()">Reintentar</button>
+        </div>
+    } @else {
+        <div class="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-slate-600">
+            <p class="mr-auto">Contexto para el patólogo. No fumar no descarta el cáncer.</p>
+            <p class="font-semibold">Respondidos: {{ answered() }} de {{ factors().length }}</p>
+        </div>
+
+        <ul>
+            @for (f of factors(); track f.cod_factor) {
+                <li class="border-t border-slate-200 py-4">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2" role="group" [attr.aria-label]="f.name">
+                        <div class="min-w-[200px] flex-1">
+                            <p class="font-semibold">{{ f.name }}</p>
+                            <p class="text-[13px] text-slate-500">{{ f.hint }}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            @for (a of ANSWERS; track a.value) {
+                                <button type="button" class="h-11 rounded-xl border px-4 text-sm font-semibold transition disabled:cursor-not-allowed"
+                                    [class]="f.answer === a.value ? 'border-[#1d4e89] bg-[#1d4e89] text-white' : 'border-slate-300 bg-white text-slate-700 enabled:hover:border-[#1d4e89]'"
+                                    [attr.aria-pressed]="f.answer === a.value" [disabled]="!canEdit()"
+                                    (click)="answer(f, a.value)">
+                                    {{ a.label }}
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    @if (f.answer === 'S') {
+                        <div class="mt-3 flex flex-col gap-3 rounded-xl bg-slate-50 p-4">
+                            @if (f.is_smoking) {
+                                <div class="flex flex-wrap gap-1.5" role="group" aria-label="Situación">
+                                    @for (s of SMOKING; track s.value) {
+                                        <button type="button" class="h-11 rounded-xl border px-4 text-sm font-semibold transition disabled:cursor-not-allowed"
+                                            [class]="f.smoking_status === s.value ? 'border-[#1d4e89] bg-[#e0e9f5] text-[#14284f]' : 'border-slate-300 bg-white text-slate-700 enabled:hover:border-[#1d4e89]'"
+                                            [attr.aria-pressed]="f.smoking_status === s.value" [disabled]="!canEdit()"
+                                            (click)="update(f, { smoking_status: s.value })">
+                                            {{ s.label }}
+                                        </button>
+                                    }
+                                </div>
+                            }
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 empty:hidden">
+                            @if (f.is_smoking) {
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="lx-field-label" [for]="'r-cig-' + f.cod_factor">Cigarrillos por día</label>
+                                    <input [id]="'r-cig-' + f.cod_factor" type="number" class="input input-bordered lx-input w-full" autocomplete="off" min="1" max="200"
+                                        [disabled]="!canEdit()" [value]="f.cigarettes_per_day ?? ''"
+                                        (input)="update(f, { cigarettes_per_day: toNumber($any($event.target).value) })" />
+                                </div>
+                            }
+                            @if (f.detail_label) {
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="lx-field-label" [for]="'r-det-' + f.cod_factor">{{ f.detail_label }}</label>
+                                    <input [id]="'r-det-' + f.cod_factor" type="text" class="input input-bordered lx-input w-full" autocomplete="off" maxlength="150"
+                                        [disabled]="!canEdit()" [value]="f.detail ?? ''"
+                                        (input)="update(f, { detail: $any($event.target).value })" />
+                                </div>
+                            }
+                            @if (f.ask_occupation) {
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="lx-field-label" [for]="'r-occ-' + f.cod_factor">Ocupación</label>
+                                    <input [id]="'r-occ-' + f.cod_factor" type="text" class="input input-bordered lx-input w-full" autocomplete="off" maxlength="100"
+                                        [disabled]="!canEdit()" [value]="f.occupation ?? ''"
+                                        (input)="update(f, { occupation: $any($event.target).value })" />
+                                </div>
+                            }
+                            @if (f.ask_years) {
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="lx-field-label" [for]="'r-yrs-' + f.cod_factor">{{ f.is_smoking ? 'Años fumando' : 'Años de exposición' }}</label>
+                                    <input [id]="'r-yrs-' + f.cod_factor" type="number" class="input input-bordered lx-input w-full" autocomplete="off" min="0" max="120"
+                                        [disabled]="!canEdit()" [value]="f.years ?? ''"
+                                        (input)="update(f, { years: toNumber($any($event.target).value) })" />
+                                </div>
+                            }
+                            @if (f.ask_event_year) {
+                                <div class="flex flex-col gap-1.5">
+                                    <label class="lx-field-label" [for]="'r-evt-' + f.cod_factor">Año</label>
+                                    <input [id]="'r-evt-' + f.cod_factor" type="number" class="input input-bordered lx-input w-full" autocomplete="off" min="1900" max="2100"
+                                        [disabled]="!canEdit()" [value]="f.event_year ?? ''"
+                                        (input)="update(f, { event_year: toNumber($any($event.target).value) })" />
+                                </div>
+                            }
+                            </div>
+                            @if (packYears(f); as pack) {
+                                <p class="text-sm text-slate-600">
+                                    <span class="text-2xl font-bold text-[#0f1e3d]">{{ pack }}</span> paquetes-año
+                                    · ({{ f.cigarettes_per_day }} ÷ 20) × {{ f.years }} años
+                                </p>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+
+        @if (canEdit()) {
+            <div class="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+                <button type="button" class="h-11 rounded-xl px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                    [disabled]="!hasChanges() || isSaving()" (click)="discard()">
+                    Descartar
+                </button>
+                <button type="button" class="inline-flex h-11 items-center gap-2 rounded-xl bg-[#1d4e89] px-5 text-sm font-semibold text-white transition hover:bg-[#14284f] disabled:opacity-50"
+                    [disabled]="!hasChanges() || isSaving()" (click)="save()">
+                    @if (isSaving()) { <span class="loading loading-spinner loading-sm"></span> }
+                    Guardar factores
+                </button>
+            </div>
+        }
+    }
+</section>

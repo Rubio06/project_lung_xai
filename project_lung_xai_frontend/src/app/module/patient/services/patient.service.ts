@@ -6,9 +6,13 @@ import { ApiResponse } from '../../user/interfaces/user.interface';
 import {
     CatalogItem,
     Patient,
+    PatientCase,
     PatientCatalogs,
     PatientFilters,
     PatientPage,
+    PatientPermissions,
+    RiskAnswer,
+    RiskFactor,
     SavePatientRequest,
 } from '../interfaces/patient.interface';
 
@@ -48,6 +52,41 @@ export class PatientService {
 
     changeState(codPatient: number, active: boolean): Observable<ApiResponse<null>> {
         return this.http.patch<ApiResponse<null>>(`${this.url}/${codPatient}/state`, { active });
+    }
+
+    getPermissions(): Observable<PatientPermissions> {
+        return this.http.get<ApiResponse<string[]>>(`${this.url}/permissions`).pipe(
+            map((resp) => {
+                const codes = resp.data ?? [];
+                return {
+                    edit: codes.includes('PATIENT_EDIT'),
+                    risk: codes.includes('PATIENT_RISK'),
+                    manage: codes.includes('PATIENT_MANAGE'),
+                };
+            }),
+        );
+    }
+
+    /** Pacientes con los mismos apellidos y fecha de nacimiento */
+    findDuplicates(data: Pick<SavePatientRequest, 'paternal_last_name' | 'maternal_last_name' | 'birth_date'>): Observable<Patient[]> {
+        return this.http.post<ApiResponse<Patient[]>>(`${this.url}/duplicates`, data).pipe(map((resp) => resp.data ?? []));
+    }
+
+    getRiskFactors(codPatient: number): Observable<RiskFactor[]> {
+        return this.http
+            .get<ApiResponse<RiskFactor[]>>(`${this.url}/${codPatient}/risk-factors`)
+            .pipe(map((resp) => resp.data ?? []));
+    }
+
+    saveRiskFactors(codPatient: number, factors: RiskAnswer[]): Observable<ApiResponse<null>> {
+        return this.http.put<ApiResponse<null>>(`${this.url}/${codPatient}/risk-factors`, { factors });
+    }
+
+    /** Historial de casos del paciente (solo los que el usuario puede ver) */
+    getCases(codPatient: number): Observable<PatientCase[]> {
+        return this.http
+            .get<ApiResponse<PatientCase[]>>(`${this.url}/${codPatient}/cases`)
+            .pipe(map((resp) => resp.data ?? []));
     }
 
     // ------------------------------------------------------------------ catalogos

@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { PatientService } from './services/patient.service';
-import { Patient, PatientFilters } from './interfaces/patient.interface';
+import { Patient, PatientFilters, PatientPermissions } from './interfaces/patient.interface';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { PatientListComponent } from './components/patient-list/patient-list.component';
 import { PatientDetailComponent } from './components/patient-detail/patient-detail.component';
@@ -36,9 +37,20 @@ export class PatientComponent {
     mode = signal<'edit' | 'create'>('edit');
     selectedPatient = signal<Patient | null>(null);
 
+    /** Hasta que responde el servidor, solo consulta */
+    permissions = signal<PatientPermissions>({ edit: false, risk: false, manage: false });
+
     private listRequest?: Subscription;
 
     constructor() {
+        this.patientService
+            .getPermissions()
+            .pipe(takeUntilDestroyed())
+            .subscribe({
+                next: (permissions) => this.permissions.set(permissions),
+                error: () => AlertUtils.toast('error', 'No se pudieron cargar tus permisos: solo podrás consultar.'),
+            });
+
         // Cada cambio de filtros o de pagina vuelve a pedir la lista al servidor
         effect(() => {
             const filters = this.filters();

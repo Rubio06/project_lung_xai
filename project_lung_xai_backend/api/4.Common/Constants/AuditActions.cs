@@ -47,5 +47,6 @@ namespace _4.Common.Constants
         public const string PacienteEditado = "PACIENTE_EDITADO";
         public const string PacienteActivado = "PACIENTE_ACTIVADO";
         public const string PacienteDesactivado = "PACIENTE_DESACTIVADO";
+        public const string PacienteFactores = "PACIENTE_FACTORES";
     }
 }
